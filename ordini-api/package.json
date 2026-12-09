@@ -19,6 +19,7 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "db:menu": "tsx scripts/menu-carica.ts",
+    "db:menu-aggiorna": "tsx scripts/menu-aggiorna.ts",
     "db:studio": "prisma studio",
     "admin:crea": "tsx scripts/admin-crea.ts",
     "admin:dev": "tsx scripts/admin-dev.ts"

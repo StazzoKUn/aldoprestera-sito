@@ -3,6 +3,8 @@
 // Estratto il 2026-11-05 (versione del menu del 2026-08-26), 101 prodotti in 13 categorie.
 //
 // Riportati così come sono sul sito: nome, ingredienti (descrizione) e prezzo base in euro.
+// AGGIORNATO il 2026-12-09: pizze, focaccia e Nutella secondo il listino di Aldo (PDF); il resto invariato.
+// Le versioni Senza Glutine sono generate qui sotto dalle pizze singole, allo stesso prezzo.
 // Non importati: le aggiunte/varianti a pagamento (modificatori di Just Eat) e le etichette
 // "vegetariano"/"alcol", perché lo schema del database non ha colonne per loro.
 
@@ -36,74 +38,39 @@ const p = (categoria: Categoria, nome: string, prezzo: number, descrizione: stri
   descrizione,
 });
 
-export const PRODOTTI: ProdottoMenu[] = [
-  // --- Pizze Classiche (28)
-  p("Pizze Classiche", "Ombra", 6, "poco pomodoro, mozzarella, olio extravergine d'oliva e basilico"),
-  p("Pizze Classiche", "Sali e Scendi", 8.5, "salsiccia, peperoni, provola e olio extravergine d'oliva"),
-  p("Pizze Classiche", "Tonno e Cipolla", 8.5, "tonno, cipolla, mozzarella e olio extravergine d'oliva"),
-  p("Pizze Classiche", "Gatto", 8.5, "panna, prosciutto cotto, provola, crocchè di patate e olio extravergine d'oliva"),
-  p("Pizze Classiche", "Marinara", 5, "pomodoro pelato San Marzano, origano, aglio, olio extravergine d'oliva e basilico"),
-  p("Pizze Classiche", "Bianca", 6, "mozzarella, olio extravergine d'oliva e basilico"),
-  p("Pizze Classiche", "Filetto", 7, "mozzarella, pomodorini, olio extravergine d'oliva e basilico"),
-  p("Pizze Classiche", "Marinara DOP", 7, "pomodoro pelato San Marzano, origano, acciughe, olive nere, aglio, olio extravergine d'oliva e basilico"),
-  p("Pizze Classiche", "Margherita", 6, "pomodoro pelato San Marzano, mozzarella, olio extravergine d'oliva e basilico"),
-  p("Pizze Classiche", "Margherita DOP", 7.5, "pomodoro pelato San Marzano, mozzarella di bufala, olio extravergine d'oliva e basilico"),
-  p("Pizze Classiche", "4 Formaggi", 8, "gorgonzola, mozzarella, panna, fontina, emmental e olio extravergine d'oliva"),
-  p("Pizze Classiche", "Fiocco di Neve", 8.5, "panna, prosciutto cotto, salsiccia, provola, crocchè di patate e olio extravergine d'oliva"),
-  p("Pizze Classiche", "Siciliana", 7.5, "pomodoro pelato San Marzano, mozzarella, melanzane a funghetti e olio extravergine d'oliva"),
-  p("Pizze Classiche", "Olio e Pomodoro", 5, "pomodoro pelato San Marzano, olio extravergine d'oliva e basilico"),
-  p("Pizze Classiche", "Primavera", 9, "pomodorini, bocconcini, prosciutto crudo, rucola, scaglie di grana e olio extravergine d'oliva"),
-  p("Pizze Classiche", "Diavola", 7.5, "pomodoro, mozzarella, salame piccante, peperoncino e olio extravergine d'oliva"),
-  p("Pizze Classiche", "Wurstel e Patate", 8, "wurstel, patate, mozzarella e olio extravergine d'oliva"),
-  p("Pizze Classiche", "Mimosa", 8, "panna, prosciutto cotto, mais, mozzarella e olio extravergine d'oliva"),
-  p("Pizze Classiche", "Chef", 8, "panna, prosciutto cotto, funghi, mozzarella e olio extravergine d'oliva"),
-  p("Pizze Classiche", "Capricciosa", 8.5, "pomodoro, mozzarella, funghi, prosciutto cotto, carciofi, salame, olive nere e olio extravergine d'oliva"),
-  p("Pizze Classiche", "Sofia Loren", 8, "pizza fritta, ricotta, provola, pomodoro, ciccioli o salame o prosciutto cotto"),
-  p("Pizze Classiche", "Pizza Kebab", 8.5, "kebab, mozzarella, patatine e olio extravergine d'oliva"),
-  p("Pizze Classiche", "Primavera", 8.5, "mozzarella, rucola, prosciutto crudo, scaglie di grana, e olio extravergine d'oliva"),
-  p("Pizze Classiche", "Ortolana", 8.5, "peperoni, friarielli, melenzane, mozzarella e olio extravergine d'oliva"),
-  p("Pizze Classiche", "Zucchina", 8.5, "zucchine, provola, pancetta e olio extravergine d'oliva"),
-  p("Pizze Classiche", "Cotto e Patatine", 8, "mozzarella, prosciutto cotto e patatine"),
-  p("Pizze Classiche", "Cotto e Salsicce", 8.5, "mozzarella, salsicce e patatine"),
-  p("Pizze Classiche", "Bianca Diavola", 7.5, "mozzarella e salamino piccante"),
-
-  // --- Pizze Classiche Senza Glutine (19)
-  p("Pizze Classiche Senza Glutine", "Margherita Senza Glutine", 7.5, "pomodoro pelato San Marzano, mozzarella, olio extravergine d'oliva e basilico"),
-  p("Pizze Classiche Senza Glutine", "Margherita DOP Senza Glutine", 7.5, "pomodoro pelato San Marzano, mozzarella di bufala, olio extravergine d'oliva e basilico"),
-  p("Pizze Classiche Senza Glutine", "Marinara Senza Glutine", 7, "pomodoro pelato San Marzano, origano, aglio, olio extravergine d'oliva e basilico"),
-  p("Pizze Classiche Senza Glutine", "Marinara DOP Senza Glutine", 7.5, "pomodoro pelato San Marzano, origano, acciughe, olive nere, aglio, olio extravergine d'oliva e basilico"),
-  p("Pizze Classiche Senza Glutine", "4 Formaggi Senza Glutine", 9.5, "gorgonzola, mozzarella, panna, fontina, emmental e olio extravergine d'oliva"),
-  p("Pizze Classiche Senza Glutine", "Fiocco di Neve Senza Glutine", 10, "panna, prosciutto cotto, salsiccia, provola, crocchè di patate e olio extravergine d'oliva"),
-  p("Pizze Classiche Senza Glutine", "Siciliana Senza Glutine", 9, "pomodoro pelato San Marzano, mozzarella, melanzane a funghetti e olio extravergine d'oliva"),
-  p("Pizze Classiche Senza Glutine", "Primavera senza Glutine", 10, "pomodorini, bocconcini, prosciutto crudo, rucola, scaglie di grana e olio extravergine d'oliva"),
-  p("Pizze Classiche Senza Glutine", "Diavola Senza Glutine", 9, "pomodoro, mozzarella, salame piccante, peperoncino e olio extravergine d'oliva"),
-  p("Pizze Classiche Senza Glutine", "Wurstel e Patate Senza Glutine", 9.5, "wurstel, patate, mozzarella e olio extravergine d'oliva"),
-  p("Pizze Classiche Senza Glutine", "Sali e Scendi Senza Glutine", 10, "salsiccia, peperoni, provola e olio extravergine d'oliva"),
-  p("Pizze Classiche Senza Glutine", "Ariccia Senza Glutine", 10, "porchetta, provola, funghi e olio extravergine d'oliva"),
-  p("Pizze Classiche Senza Glutine", "Mimosa Senza Glutine", 9.5, "panna, prosciutto cotto, mais, mozzarella e olio extravergine d'oliva"),
-  p("Pizze Classiche Senza Glutine", "Chef Senza Glutine", 9.5, "panna, prosciutto cotto, funghi, mozzarella e olio extravergine d'oliva"),
-  p("Pizze Classiche Senza Glutine", "Capricciosa Senza Glutine", 10, "pomodoro, mozzarella, funghi, prosciutto cotto, carciofi, salame, olive nere e olio extravergine d'oliva"),
-  p("Pizze Classiche Senza Glutine", "Primavera Senza Glutine", 9.5, "mozzarella, rucola, prosciutto crudo, scaglie di grana, e olio extravergine d'oliva"),
-  p("Pizze Classiche Senza Glutine", "Tonno e Cipolla Senza Glutine", 9.5, "tonno, cipolla, mozzarella e olio extravergine d'oliva"),
-  p("Pizze Classiche Senza Glutine", "Fiocco di Neve Senza Glutine Copy", 10, "panna, prosciutto cotto, salsiccia, provola, crocchè di patate e olio extravergine d'oliva"),
-  p("Pizze Classiche Senza Glutine", "Zucchina Senza Glutine", 9.5, "zucchine, provola, pancetta e olio extravergine d'oliva"),
+const BASE: ProdottoMenu[] = [
+  // --- Pizze Classiche (25) — listino del PDF di Aldo del 2026-12-09.
+  // Nessuna pizza ha gli ingredienti (il PDF non li riporta): si aggiungono quando arrivano.
+  p("Pizze Classiche", "Margherita", 4),
+  p("Pizze Classiche", "Marinara", 5),
+  p("Pizze Classiche", "Diavola", 7.5),
+  p("Pizze Classiche", "Capricciosa", 8),
+  p("Pizze Classiche", "Filetto", 7),
+  p("Pizze Classiche", "Calzone classico", 7.5),
+  p("Pizze Classiche", "Bufala", 7.5),
+  p("Pizze Classiche", "Carrettiera", 7.5),
+  p("Pizze Classiche", "Primavera", 8),
+  p("Pizze Classiche", "4 Formaggi", 7.5),
+  p("Pizze Classiche", "Mimosa", 7.5),
+  p("Pizze Classiche", "Kebab", 7.5),
+  p("Pizze Classiche", "Wurstel e Patatine", 7.5),
+  p("Pizze Classiche", "Ortolana", 7.5),
+  p("Pizze Classiche", "Calzone scarola", 7.5),
+  p("Pizze Classiche", "Crocchè", 7.5),
+  p("Pizze Classiche", "Nerano", 8),
+  p("Pizze Classiche", "Zucca Modomia", 8.5),
+  p("Pizze Classiche", "Siciliana", 7),
+  p("Pizze Classiche", "Margherita bianca", 5),
+  p("Pizze Classiche", "Provola e pepe", 5),
+  p("Pizze Classiche", "Olio e pomodoro", 4),
+  p("Pizze Classiche", "Parmigiana", 7.5),
+  p("Pizze Classiche", "Fritta classica", 7.5),
+  p("Pizze Classiche", "Scarpariello", 7.5),
 
   // --- Pizze Speciali (3)
-  p("Pizze Speciali", "La Sorrisi", 9, "cornicione ripieno di ricotta, pomodori, bocconcini, scaglie di grana, rucola e olio extravergine d'oliva"),
-  p("Pizze Speciali", "Pistachiella", 9, "crema di pistacchio, provola, mortadella, granella di pistacchio e olio extravergine d'oliva"),
-  p("Pizze Speciali", "Ariccia DOP", 9, "porchetta di Ariccia, provola, patate al forno e olio extravergine d'oliva"),
-
-  // --- Pizze Speciali Senza Glutine (6)
-  p("Pizze Speciali Senza Glutine", "La Sorrisi Senza Glutine", 10, "cornicione ripieno di ricotta, pomodori, bocconcini, scaglie di grana, rucola e olio extravergine d'oliva"),
-  p("Pizze Speciali Senza Glutine", "Pistachiella Senza Glutine", 10, "crema di pistacchio, provola, mortadella, granella di pistacchio e olio extravergine d'oliva"),
-  p("Pizze Speciali Senza Glutine", "Zuccotta Senza Glutine", 10, "pancetta, crema di zucca, mozzarella e olio extravergine d'oliva"),
-  p("Pizze Speciali Senza Glutine", "Porcina Senza Glutine", 10, "crema di funghi porcini, provola, salsiccia e olio extravergine d'oliva"),
-  p("Pizze Speciali Senza Glutine", "Norcina Senza Glutine", 10, "crema di noci, provola, pancetta, noci sbriciolate e olio extravergine d'oliva"),
-  p("Pizze Speciali Senza Glutine", "Ariccia DOP Senza Glutine", 10, "porchetta di Ariccia, provola, patate al forno e olio extravergine d'oliva"),
-
-  // --- Pizze Ripiene (2)
-  p("Pizze Ripiene", "Ripieno", 8, "pomodoro sopra e interno di ricotta, mozzarella, prosciutto o salame e olio extravergine d'oliva"),
-  p("Pizze Ripiene", "Ripieno alla Parmigiana", 9, "pomodoro sopra e interno di parmigiana di melanzane, salsiccia, mozzarella e olio extravergine d'oliva"),
+  p("Pizze Speciali", "Ariccia", 8),
+  p("Pizze Speciali", "Pistacchio e mortadella", 8.5),
+  p("Pizze Speciali", "Genovese", 9),
 
   // --- Pizze al Metro (4)
   p("Pizze al Metro", "Margherita al Metro", 13),
@@ -112,7 +79,7 @@ export const PRODOTTI: ProdottoMenu[] = [
   p("Pizze al Metro", "Mista al Metro", 16, "due o tre gusti a scelta"),
 
   // --- Focacce (1)
-  p("Focacce", "Focaccia", 4.5, "origano, sale e olio"),
+  p("Focacce", "Focaccia", 2),
 
   // --- Saltimbocca (14)
   p("Saltimbocca", "Saltimbocca Sorrentina", 8.5, "pomodorini, bocconcini, prosciutto crudo, rucola e grana"),
@@ -164,3 +131,15 @@ export const PRODOTTI: ProdottoMenu[] = [
   p("Vini", "Falanghina 25cl", 5),
   p("Vini", "Aglianico 75cl", 5),
 ];
+
+// Senza glutine: stesso prezzo della pizza normale, nessun supplemento (nota del listino).
+// I calzoni, le pizze al metro, la focaccia e la Nutella non hanno la versione senza glutine.
+const senzaGlutine = (da: Categoria, a: Categoria): ProdottoMenu[] =>
+  BASE.filter((x) => x.categoria === da && !x.nome.startsWith("Calzone")).map((x) => ({ ...x, categoria: a, nome: `${x.nome} Senza Glutine` }));
+
+export const PRODOTTI: ProdottoMenu[] = [
+  ...BASE,
+  ...senzaGlutine("Pizze Classiche", "Pizze Classiche Senza Glutine"),
+  ...senzaGlutine("Pizze Speciali", "Pizze Speciali Senza Glutine"),
+];
+
