@@ -101,9 +101,9 @@ Decisioni del 2026-11-25. Fatta **prima di Stripe** (l'integrazione Stripe è so
 
 **Fuori ambito per ora**: Stripe, annullamento da parte del cliente, storico delle prenotazioni, avviso ad Aldo per le nuove richieste, deploy su Plesk; si iniziano solo su richiesta esplicita. La modifica di `schema.prisma` e la migration vanno confermate prima.
 
-## Aggiornare il menù (fatto in produzione il 2026-12-09)
+## Aggiornare il menù (pizze in produzione il 2026-12-09; fritti e bevande pronti in locale, da applicare)
 
-Fonte unica del menù: `ordini-api/prisma/seed/prodotti-aldo-prestera.ts`. Listino del 2026-12-09 (PDF di Aldo): pizze, focaccia e Nutella con i nuovi prezzi, **senza ingredienti** (il PDF non li ha: si aggiungono nel seed quando arrivano e si rilancia lo script). Senza glutine generate dal seed allo stesso prezzo (non per calzoni, metro, focaccia, Nutella). Saltimbocca, fritti, metro, bevande, birre e vini invariati (non erano nel PDF).
+Fonte unica del menù: `ordini-api/prisma/seed/prodotti-aldo-prestera.ts`. Listino del 2026-12-09 (PDF di Aldo): pizze, focaccia e Nutella con i nuovi prezzi, **senza ingredienti** (il PDF non li ha: si aggiungono nel seed quando arrivano e si rilancia lo script). Senza glutine generate dal seed allo stesso prezzo (non per calzoni, metro, focaccia, Nutella). Saltimbocca e pizze al metro invariati (non erano nei PDF). Il 2026-12-09 sono arrivati anche i PDF di frittura (14 voci) e bevande (6 bibite/acqua, 9 birre, 4 vini): stesse regole (solo la nuova lista, nessuna descrizione, il resto disattivato), IVA invariata (10% fritti, 22% bevande).
 
 Per aggiornare un DB già popolato (`db:menu` serve solo a tabella vuota): `npm run db:menu-aggiorna` fa una **prova** (non scrive), `npm run db:menu-aggiorna -- --applica` applica. Identifica i prodotti per SKU, aggiorna prezzo/IVA/descrizione, crea i nuovi, **disattiva** (mai cancella) quelli usciti dal seed. Su Plesk si carica solo seed, `scripts/menu-aggiorna.ts` e `package.json` nell'app API; nel campo «Run script» NON si scrive `npm` (lo aggiunge Plesk): `run db:menu-aggiorna -- --applica`. Prima di applicare: backup della tabella `prodotto` da phpMyAdmin. Il sito rilegge il menù ogni 60 s, nessun deploy del sito.
 

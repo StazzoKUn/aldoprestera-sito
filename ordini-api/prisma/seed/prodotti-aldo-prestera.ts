@@ -3,7 +3,7 @@
 // Estratto il 2026-11-05 (versione del menu del 2026-08-26), 101 prodotti in 13 categorie.
 //
 // Riportati così come sono sul sito: nome, ingredienti (descrizione) e prezzo base in euro.
-// AGGIORNATO il 2026-12-09: pizze, focaccia e Nutella secondo il listino di Aldo (PDF); il resto invariato.
+// AGGIORNATO il 2026-12-09: pizze, focaccia e Nutella secondo il listino di Aldo (PDF); saltimbocca e pizze al metro invariati; fritti, bevande, birre e vini aggiornati il 2026-12-09.
 // Le versioni Senza Glutine sono generate qui sotto dalle pizze singole, allo stesso prezzo.
 // Non importati: le aggiunte/varianti a pagamento (modificatori di Just Eat) e le etichette
 // "vegetariano"/"alcol", perché lo schema del database non ha colonne per loro.
@@ -97,39 +97,49 @@ const BASE: ProdottoMenu[] = [
   p("Saltimbocca", "Saltimbocca Porchetta e Patatine", 8.5, "porchetta, patatine e mozzarella"),
   p("Saltimbocca", "Saltimbocca Prosciutto Cotto e Patate", 8.5, "prosciutto cotto, patatine e mozzarella"),
 
-  // --- Fritti (10)
-  p("Fritti", "Fritturina Mista", 3, "zeppolina, crocchè, arancino e polentina 5 pezzi"),
-  p("Fritti", "Fritto Misto", 6, "1 crocchè medio, 1 frittatina, 1 arancino e patatine fritte"),
-  p("Fritti", "Crocchè Medio", 2, "crocchè di patate imbottito con mozzarella"),
-  p("Fritti", "Frittatina Pastellata classica", 3),
-  p("Fritti", "Arancino Rosso siciliano", 2.5),
-  p("Fritti", "Patatine e Wurstel", 5),
-  p("Fritti", "Patatine e Salsiccia", 5),
-  p("Fritti", "Patatine e Kebab", 5.5),
-  p("Fritti", "Patatine Fritte", 3),
-  p("Fritti", "Crocchè Senza Glutine Medio", 3, "crocchè di patate e imbottito con mozzarella"),
+  // --- Fritti (14) — listino di Aldo del 2026-12-09, senza descrizioni
+  p("Fritti", "Patatine fritte - porzione piccola", 3),
+  p("Fritti", "Patatine fritte - porzione grande", 5),
+  p("Fritti", "Patatine e wurstel", 5),
+  p("Fritti", "Salsiccia e patatine", 5),
+  p("Fritti", "Kebab e patatine", 5),
+  p("Fritti", "Crocchè grande", 1.5),
+  p("Fritti", "Crocchè piccoli (3 pezzi)", 1),
+  p("Fritti", "Arancini (4 pezzi)", 2.5),
+  p("Fritti", "Zeppoline (6 pezzi)", 1),
+  p("Fritti", "Zeppoline (15 pezzi)", 2),
+  p("Fritti", "Polenta (3 pezzi)", 1),
+  p("Fritti", "Mozzarella in carrozza (4 pezzi)", 2),
+  p("Fritti", "Frittatina classica grande", 2.5),
+  p("Fritti", "Frittatina classica piccola", 1.5),
 
   // --- Dolci (1)
   p("Dolci", "Pizza alla Nutella", 5),
 
-  // --- Bevande (6)
-  p("Bevande", "Acqua Naturale 50cl", 1.5),
-  p("Bevande", "Acqua Frizzante 50cl", 1.5),
-  p("Bevande", "Coca-Cola Original Taste Can 33 cl", 2.5, "Bevanda analcolica."),
-  p("Bevande", "Coca-Cola Zero Zuccheri 330 ml", 2.5, "Bevanda analcolica senza calorie con edulcoranti."),
-  p("Bevande", "Fanta Original Sleek 33 cl", 2.5, "Bevanda analcolica."),
-  p("Bevande", "Sprite Can Sleek 33 cl", 2.5, "Bevanda analcolica. Gusto lemon-lime."),
+  // --- Bevande (6) — listino del 2026-12-09 (bibite e acqua)
+  p("Bevande", "Fanta", 2),
+  p("Bevande", "Pepsi", 2),
+  p("Bevande", "Pepsi Zero", 2),
+  p("Bevande", "Sprite", 2),
+  p("Bevande", "Acqua Lieve piccola", 2),
+  p("Bevande", "Acqua minerale 1 L", 2.5),
 
-  // --- Birre (5)
-  p("Birre", "Birra 33cl", 3.5),
-  p("Birre", "Birra 66cl", 3.5),
-  p("Birre", "Peroni Birra 66 cl", 3, "Birra alc. 4,7% vol."),
-  p("Birre", "Peroni Senza Glutine 33cl", 3.5),
-  p("Birre", "Peroni 33 cl", 2.5, "Birra alc. 4,7% vol."),
+  // --- Birre (9)
+  p("Birre", "Peroni 33 cl", 2),
+  p("Birre", "Peroni 66 cl", 3),
+  p("Birre", "Peroni analcolica", 3),
+  p("Birre", "Heineken 33 cl", 2.5),
+  p("Birre", "Heineken 66 cl", 3.5),
+  p("Birre", "Tennent's 33 cl", 4),
+  p("Birre", "San Diego Gluten Free 33 cl", 5),
+  p("Birre", "Aldo Prestera Chiara 33 cl", 4),
+  p("Birre", "Aldo Prestera Scura 33 cl", 4),
 
-  // --- Vini (2)
-  p("Vini", "Falanghina 25cl", 5),
-  p("Vini", "Aglianico 75cl", 5),
+  // --- Vini (4)
+  p("Vini", "Vino della casa bianco 75 cl", 5),
+  p("Vini", "Vino della casa rosso 75 cl", 5),
+  p("Vini", "Falanghina 75 cl", 7),
+  p("Vini", "Aglianico 75 cl", 7),
 ];
 
 // Senza glutine: stesso prezzo della pizza normale, nessun supplemento (nota del listino).
