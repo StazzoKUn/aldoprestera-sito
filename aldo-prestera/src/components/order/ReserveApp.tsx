@@ -2,33 +2,20 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import {
   MAX_PEOPLE,
   validateReservation,
+  type ReservationDay,
   type ReservationFieldErrors,
   type ReservationRequest,
   type ReservationResponse,
 } from '../../lib/prenotazione';
-import type { ReservationDay } from '../../lib/prenotazioni-slots';
 
 // Modulo di prenotazione tavolo: giorno e orario di arrivo, persone, contatti.
-// Gli orari li decide il server (/api/prenotazione-slot); nessun limite di coperti: è la pizzeria a confermare.
+// Giorni, turni e orari li decide Aldo (ordini-api, letti da /api/prenotazione-slot); nessun limite di coperti: è la pizzeria a confermare.
 
 interface Props {
   logo: { src: string; srcset: string };
   phone: string;
   phoneHref: string;
 }
-
-const hhmm = (t: string) => Number(t.slice(0, 2));
-
-/** Arrivi divisi in Pranzo (prima delle 17) e Sera; senza gruppi se ce n'è uno solo */
-const groups = (slots: string[]): { label: string; times: string[] }[] => {
-  const lunch = slots.filter((t) => hhmm(t) < 17);
-  const evening = slots.filter((t) => hhmm(t) >= 17);
-  if (!lunch.length || !evening.length) return [{ label: '', times: slots }];
-  return [
-    { label: 'Pranzo', times: lunch },
-    { label: 'Sera', times: evening },
-  ];
-};
 
 /** "Oggi", "Domani" o "sabato 28 novembre" (la data AAAA-MM-GG è già nel fuso della pizzeria) */
 const dayName = (date: string) => {
@@ -56,6 +43,7 @@ export default function ReserveApp({ logo, phone, phoneHref }: Props) {
   const [daysFailed, setDaysFailed] = useState(false);
   const [reload, setReload] = useState(0);
   const [date, setDate] = useState('');
+  /** Istante ISO dell'arrivo scelto (l'`inizio` dell'arrivo) */
   const [slot, setSlot] = useState('');
   const [people, setPeople] = useState('2');
   const [customer, setCustomer] = useState({ name: '', phone: '', email: '', notes: '' });
@@ -90,12 +78,13 @@ export default function ReserveApp({ logo, phone, phoneHref }: Props) {
   // Il giorno scelto deve esistere ancora; l'orario deve essere ancora disponibile in quel giorno
   useEffect(() => {
     if (!days) return;
-    const day = days.find((d) => d.date === date) ?? days[0];
-    if (day && day.date !== date) setDate(day.date);
-    if (day && !day.slots.includes(slot)) setSlot('');
+    const day = days.find((d) => d.data === date) ?? days[0];
+    if (day && day.data !== date) setDate(day.data);
+    if (day && !day.turni.some((t) => t.arrivi.some((a) => a.inizio === slot))) setSlot('');
   }, [days]);
 
-  const day = days?.find((d) => d.date === date);
+  const day = days?.find((d) => d.data === date);
+  const slotLabel = day?.turni.flatMap((t) => t.arrivi).find((a) => a.inizio === slot)?.ora ?? '';
 
   const field = (k: keyof typeof customer) => ({
     value: customer[k],
@@ -109,7 +98,7 @@ export default function ReserveApp({ logo, phone, phoneHref }: Props) {
   const submit = async (e?: Event) => {
     e?.preventDefault();
     if (sending) return;
-    const body: ReservationRequest = { date, slot, people: Number(people), customer, privacy };
+    const body: ReservationRequest = { start: slot, people: Number(people), customer, privacy };
     const errs = validateReservation(body);
     setErrors(errs);
     setSendError('');
@@ -191,20 +180,20 @@ export default function ReserveApp({ logo, phone, phoneHref }: Props) {
                   </span>
                   <div class="r-days" role="radiogroup" aria-labelledby="r-day-label">
                     {days.map((d) => {
-                      const c = dayChip(d.date);
-                      const on = d.date === date;
+                      const c = dayChip(d.data);
+                      const on = d.data === date;
                       return (
                         <button
                           type="button"
                           role="radio"
-                          key={d.date}
+                          key={d.data}
                           class={`r-day${on ? ' is-on' : ''}`}
                           aria-checked={on}
-                          aria-label={dayName(d.date)}
+                          aria-label={dayName(d.data) + (d.etichetta ? `, ${d.etichetta}` : '')}
                           onClick={() => {
-                            setDate(d.date);
+                            setDate(d.data);
                             setSlot('');
-                            setErrors((er) => ({ ...er, date: undefined, slot: undefined }));
+                            setErrors((er) => ({ ...er, slot: undefined }));
                           }}
                         >
                           <span class="r-day__top">{c.top}</span>
@@ -213,7 +202,7 @@ export default function ReserveApp({ logo, phone, phoneHref }: Props) {
                       );
                     })}
                   </div>
-                  {errors.date && <span class="o-error">{errors.date}</span>}
+                  {day?.etichetta && <span class="o-hint">{day.etichetta}: orari speciali</span>}
 
                   <label class="o-label r-label-gap" for="f-slot">
                     Orario di arrivo
@@ -226,8 +215,8 @@ export default function ReserveApp({ logo, phone, phoneHref }: Props) {
                     aria-invalid={!!errors.slot}
                     onClick={() => slotDialog.current?.showModal()}
                   >
-                    <span>{slot || 'Scegli un orario'}</span>
-                    <span class="o-slotbtn__edit">{slot ? 'Cambia' : 'Scegli'}</span>
+                    <span>{slotLabel || 'Scegli un orario'}</span>
+                    <span class="o-slotbtn__edit">{slotLabel ? 'Cambia' : 'Scegli'}</span>
                   </button>
                   {errors.slot && <span class="o-error">{errors.slot}</span>}
                   <dialog
@@ -241,30 +230,30 @@ export default function ReserveApp({ logo, phone, phoneHref }: Props) {
                   >
                     <div class="o-modal__panel">
                       <div class="o-modal__head">
-                        <h3 id="r-modal-title">Orario di arrivo · {day ? dayName(day.date).toLowerCase() : ''}</h3>
+                        <h3 id="r-modal-title">Orario di arrivo · {day ? dayName(day.data).toLowerCase() : ''}</h3>
                         <button type="button" class="o-modal__close" aria-label="Chiudi" onClick={() => slotDialog.current?.close()}>
                           ×
                         </button>
                       </div>
                       <div class="o-modal__body">
                         {day &&
-                          groups(day.slots).map((g) => (
-                            <section key={g.label || 'tutti'}>
-                              {g.label && <h4 class="o-modal__group">{g.label}</h4>}
+                          day.turni.map((g) => (
+                            <section key={g.nome}>
+                              {day.turni.length > 1 && <h4 class="o-modal__group">{g.nome}</h4>}
                               <div class="o-times">
-                                {g.times.map((t) => (
+                                {g.arrivi.map((a) => (
                                   <button
                                     type="button"
-                                    key={t}
-                                    class={`o-time${slot === t ? ' is-on' : ''}`}
-                                    aria-pressed={slot === t}
+                                    key={a.inizio}
+                                    class={`o-time${slot === a.inizio ? ' is-on' : ''}`}
+                                    aria-pressed={slot === a.inizio}
                                     onClick={() => {
-                                      setSlot(t);
+                                      setSlot(a.inizio);
                                       setErrors((er) => ({ ...er, slot: undefined }));
                                       slotDialog.current?.close();
                                     }}
                                   >
-                                    {t}
+                                    {a.ora}
                                   </button>
                                 ))}
                               </div>

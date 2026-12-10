@@ -1,6 +1,7 @@
 // Client (solo server) del backend ordini-api: menù da MariaDB e salvataggio degli ordini.
 // Il browser non parla mai con l'API: passa sempre dagli endpoint /api/* di questo sito.
 import type { MenuCategory, MenuItem } from '../data/menu';
+import type { ReservationDay } from './prenotazione';
 
 const env = (k: string): string | undefined => process.env[k] ?? import.meta.env[k];
 
@@ -286,6 +287,9 @@ export async function createReservation(r: NewReservation): Promise<{ id: string
   });
   return { id: p.id, code: p.codice_pubblico };
 }
+
+/** Giorni e arrivi prenotabili adesso, con le regole di Aldo (settimana, eccezioni, intervallo) */
+export const getReservationDays = async () => (await call<{ giorni: ReservationDay[] }>('/prenotazioni/orari')).giorni;
 
 export type ReservationState = 'richiesta' | 'confermata' | 'rifiutata' | 'annullata';
 

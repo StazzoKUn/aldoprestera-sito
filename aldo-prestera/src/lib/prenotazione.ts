@@ -11,11 +11,30 @@ export interface ReservationCustomer {
   notes: string;
 }
 
+/** Un arrivo prenotabile: `ora` da mostrare (HH:MM), `inizio` l'istante ISO da rimandare al server */
+export interface ReservationArrival {
+  ora: string;
+  inizio: string;
+}
+
+export interface ReservationTurn {
+  /** "Pranzo", "Cena"… come li ha chiamati Aldo */
+  nome: string;
+  arrivi: ReservationArrival[];
+}
+
+/** Giorno prenotabile, come lo decide ordini-api (settimana standard o eccezione di Aldo) */
+export interface ReservationDay {
+  /** AAAA-MM-GG nel fuso della pizzeria */
+  data: string;
+  /** Nome dell'eccezione che regola il giorno (es. «Capodanno»), null se vale la settimana standard */
+  etichetta: string | null;
+  turni: ReservationTurn[];
+}
+
 export interface ReservationRequest {
-  /** Giorno AAAA-MM-GG nel fuso della pizzeria */
-  date: string;
-  /** Orario di arrivo HH:MM */
-  slot: string;
+  /** Istante ISO dell'arrivo scelto: è l'`inizio` di un arrivo restituito da /api/prenotazione-slot */
+  start: string;
   people: number;
   customer: ReservationCustomer;
   privacy: boolean;
@@ -27,15 +46,14 @@ export interface ReservationResponse {
   code: string;
 }
 
-export type ReservationFieldErrors = Partial<Record<'name' | 'phone' | 'email' | 'date' | 'slot' | 'people' | 'privacy', string>>;
+export type ReservationFieldErrors = Partial<Record<'name' | 'phone' | 'email' | 'slot' | 'people' | 'privacy', string>>;
 
 export const MAX_PEOPLE = 200;
 
 export const validateReservation = (r: ReservationRequest): ReservationFieldErrors => {
   const e: ReservationFieldErrors = {};
   const c = r.customer;
-  if (!r.date) e.date = 'Scegli un giorno.';
-  if (!r.slot) e.slot = "Scegli l'orario di arrivo.";
+  if (!r.start) e.slot = "Scegli l'orario di arrivo.";
   if (!Number.isInteger(r.people) || r.people < 1 || r.people > MAX_PEOPLE) e.people = 'Indica quante persone siete.';
   if (!c.name.trim()) e.name = 'Inserisci nome e cognome.';
   if (!c.phone.trim()) e.phone = 'Inserisci un numero di telefono.';

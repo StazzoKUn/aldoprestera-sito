@@ -6,7 +6,7 @@ import { site } from '../data/site';
 import logoChiaro from '../assets/logo-chiaro.png';
 import '../styles/ordina.css';
 
-// Modulo di prenotazione tavolo: gli orari li calcola il server a ogni richiesta (/api/prenotazione-slot)
+// Modulo di prenotazione tavolo: gli orari li decide ordini-api (impostati da Aldo) e il form li legge da /api/prenotazione-slot
 export const prerender = false;
 
 const [logo1, logo2] = await Promise.all([
