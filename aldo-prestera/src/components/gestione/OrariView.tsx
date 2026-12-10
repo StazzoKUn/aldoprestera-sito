@@ -307,6 +307,63 @@ function EliminaModal(p: { eccezione: Eccezione; onClose: () => void; onDone: (o
   );
 }
 
+/** Modifica dei turni di un giorno della settimana: salva subito (sostituisce la settimana) e può copiarli su altri giorni */
+function GiornoModal(p: { giorno: { n: number; nome: string }; data: Orari; globale: number; onClose: () => void; onSaved: (o: Orari) => void }) {
+  const attuali = settimanaForm(p.data);
+  const [turni, setTurni] = useState<TurnoForm[]>(attuali[p.giorno.n] ?? []);
+  const [copia, setCopia] = useState<number[]>([]);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const save = async () => {
+    setError('');
+    if (turni.some((t) => !t.nome.trim() || range(t) === null)) return setError('Compila nome e orari di ogni turno.');
+    const week = { ...attuali };
+    for (const n of [p.giorno.n, ...copia]) week[n] = turni;
+    setBusy(true);
+    const res = await api('/api/gestione/orari/settimana', {
+      turni: GIORNI.flatMap((g) => (week[g.n] ?? []).map((t) => ({ giorno_settimana: g.n, ...toApi(t) }))),
+    });
+    setBusy(false);
+    if (!res.ok) return setError(res.data?.error ?? 'Non salvato: controlla la connessione.');
+    p.onSaved(res.data);
+  };
+
+  return (
+    <Modal title={p.giorno.nome} onClose={p.onClose}>
+      <TurniEditor turni={turni} globale={p.globale} onChange={setTurni} idPrefix="gio-t" vuoto="Chiuso: nessun turno, nessuna prenotazione." />
+      <fieldset class="g-reasons g-copia">
+        <legend class="g-label">Applica gli stessi orari anche a</legend>
+        <div class="g-copia__list">
+          {GIORNI.filter((g) => g.n !== p.giorno.n).map((g) => (
+            <label class="g-radio" key={g.n}>
+              <input
+                type="checkbox"
+                checked={copia.includes(g.n)}
+                onChange={(e) => setCopia((c) => ((e.currentTarget as HTMLInputElement).checked ? [...c, g.n] : c.filter((x) => x !== g.n)))}
+              />
+              <span>{g.nome}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      {error && (
+        <p class="g-error" role="alert">
+          {error}
+        </p>
+      )}
+      <div class="g-modal__actions">
+        <button class="g-btn g-btn--ghost" onClick={p.onClose}>
+          Indietro
+        </button>
+        <button class="g-btn g-btn--primary" disabled={busy} onClick={save}>
+          {busy ? 'Salvo…' : 'Salva'}
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
 /* ---------- Sezione ---------- */
 
 const settimanaForm = (o: Orari): Record<number, TurnoForm[]> => {
@@ -319,8 +376,7 @@ export default function OrariView({ say }: { say: (text: string, opts?: { error?
   const [data, setData] = useState<Orari | null>(null);
   const [failed, setFailed] = useState(false);
   const [imp, setImp] = useState({ intervallo: '', anticipo: '', giorni: '' });
-  const [week, setWeek] = useState<Record<number, TurnoForm[]>>({});
-  const [weekDirty, setWeekDirty] = useState(false);
+  const [editingDay, setEditingDay] = useState<{ n: number; nome: string } | null>(null);
   const [busy, setBusy] = useState('');
   const [editing, setEditing] = useState<Eccezione | 'nuova' | null>(null);
   const [deleting, setDeleting] = useState<Eccezione | null>(null);
@@ -330,8 +386,6 @@ export default function OrariView({ say }: { say: (text: string, opts?: { error?
   const apply = (o: Orari) => {
     setData(o);
     setImp({ intervallo: String(o.impostazioni.intervallo_minuti), anticipo: String(o.impostazioni.anticipo_minimo_minuti), giorni: String(o.impostazioni.giorni_anticipo) });
-    setWeek(settimanaForm(o));
-    setWeekDirty(false);
   };
 
   const load = async () => {
@@ -361,7 +415,7 @@ export default function OrariView({ say }: { say: (text: string, opts?: { error?
   }
 
   const globale = data.impostazioni.intervallo_minuti;
-  const nuovoGlobale = Number(imp.intervallo) >= 5 ? Number(imp.intervallo) : globale;
+  const settimana = settimanaForm(data);
 
   const saveImp = async () => {
     setBusy('imp');
@@ -375,21 +429,6 @@ export default function OrariView({ say }: { say: (text: string, opts?: { error?
       apply(res.data);
       say('Impostazioni salvate.');
     } else say(res.data?.error ?? 'Non salvato: controlla la connessione.', { error: true });
-  };
-
-  const saveWeek = async () => {
-    for (const g of GIORNI) {
-      if ((week[g.n] ?? []).some((t) => !t.nome.trim() || range(t) === null)) return say(`${g.nome}: compila nome e orari di ogni turno.`, { error: true });
-    }
-    setBusy('week');
-    const res = await api('/api/gestione/orari/settimana', {
-      turni: GIORNI.flatMap((g) => (week[g.n] ?? []).map((t) => ({ giorno_settimana: g.n, ...toApi(t) }))),
-    });
-    setBusy('');
-    if (res.ok) {
-      apply(res.data);
-      say('Settimana salvata.');
-    } else say(res.data?.error ?? 'Non salvata: controlla la connessione.', { error: true });
   };
 
   const fuori = data.prenotazioni_fuori_orario;
@@ -428,13 +467,8 @@ export default function OrariView({ say }: { say: (text: string, opts?: { error?
       </nav>
 
       {sub === 'generali' && (
-        <section class="g-orari__sec" aria-labelledby="ora-imp">
+        <section class="g-orari__sec g-orari__sec--stretta" aria-labelledby="ora-imp">
           <h2 id="ora-imp">Impostazioni generali</h2>
-          <Regole>
-            <li>Valgono per tutti i giorni, a meno che un turno o un’eccezione non indichi altro.</li>
-            <li>Le modifiche si vedono sul sito subito dopo il salvataggio.</li>
-            <li>Le prenotazioni già prese non cambiano mai.</li>
-          </Regole>
           <div class="g-card g-orari__form">
             <div>
               <label class="g-label" for="imp-int">
@@ -461,52 +495,53 @@ export default function OrariView({ say }: { say: (text: string, opts?: { error?
               {busy === 'imp' ? 'Salvo…' : 'Salva impostazioni'}
             </button>
           </div>
+          <Regole>
+            <li>Valgono per tutti i giorni, a meno che un turno o un’eccezione non indichi altro.</li>
+            <li>Le modifiche si vedono sul sito subito dopo il salvataggio.</li>
+            <li>Le prenotazioni già prese non cambiano mai.</li>
+          </Regole>
         </section>
       )}
 
       {sub === 'settimana' && (
         <section class="g-orari__sec" aria-labelledby="ora-sett">
           <h2 id="ora-sett">Settimana standard</h2>
+          <div class="g-giorni">
+            {GIORNI.map((g) => {
+              const turni = data.settimana.filter((t) => t.giorno_settimana === g.n);
+              return (
+                <button type="button" class="g-giorno-cell" key={g.n} onClick={() => setEditingDay(g)} aria-label={`${g.nome}: modifica gli orari`}>
+                  <span class="g-giorno-cell__nome">{g.nome}</span>
+                  {turni.length === 0 ? (
+                    <span class="g-giorno-cell__chiuso">Chiuso</span>
+                  ) : (
+                    turni.map((t, i) => (
+                      <span class="g-giorno-cell__turno" key={i}>
+                        <small>{t.nome}</small>
+                        <b>{orario(t)}</b>
+                        {t.intervallo_minuti ? <small>ogni {t.intervallo_minuti} min</small> : null}
+                      </span>
+                    ))
+                  )}
+                  <span class="g-giorno-cell__edit">Modifica</span>
+                </button>
+              );
+            })}
+          </div>
           <Regole>
-            <li>Ogni giorno ha uno o più turni. Un giorno senza turni è chiuso.</li>
+            <li>Tocca un giorno per cambiarne i turni. Un giorno senza turni è chiuso.</li>
             <li>Gli orari prenotabili partono dal primo arrivo e proseguono ogni «Ogni» minuti fino all’ultimo arrivo.</li>
-            <li>Lascia «Ogni» vuoto per usare l’intervallo generale ({nuovoGlobale} minuti).</li>
+            <li>Lascia «Ogni» vuoto per usare l’intervallo generale ({globale} minuti).</li>
             <li>Se un turno finisce dopo mezzanotte scrivi l’orario del giorno dopo (es. 00:30).</li>
+            <li>Puoi copiare gli stessi orari su altri giorni dalla finestra del giorno.</li>
             <li>Per un giorno particolare (festivo, ponte) usa le Eccezioni: sostituiscono questa settimana.</li>
           </Regole>
-          {GIORNI.map((g) => (
-            <fieldset class="g-giorno" key={g.n}>
-              <legend>{g.nome}</legend>
-              <TurniEditor
-                turni={week[g.n] ?? []}
-                globale={nuovoGlobale}
-                idPrefix={`w${g.n}`}
-                vuoto="Chiuso"
-                onChange={(t) => {
-                  setWeek({ ...week, [g.n]: t });
-                  setWeekDirty(true);
-                }}
-              />
-            </fieldset>
-          ))}
-          <div class="g-savebar">
-            <span>{weekDirty ? 'Modifiche non salvate' : 'Nessuna modifica'}</span>
-            <button class="g-btn g-btn--primary" disabled={busy === 'week' || !weekDirty} onClick={saveWeek}>
-              {busy === 'week' ? 'Salvo…' : 'Salva settimana'}
-            </button>
-          </div>
         </section>
       )}
 
       {sub === 'eccezioni' && (
-        <section class="g-orari__sec" aria-labelledby="ora-ecc">
+        <section class="g-orari__sec g-orari__sec--stretta" aria-labelledby="ora-ecc">
           <h2 id="ora-ecc">Eccezioni</h2>
-          <Regole>
-            <li>Una data o un periodo (dal… al, compreso) con orari propri: festivi, ponti, promozioni.</li>
-            <li>In quelle date valgono solo i turni dell’eccezione: sostituiscono quelli della settimana.</li>
-            <li>«Chiuso» significa nessuna prenotazione in quelle date.</li>
-            <li>Due eccezioni non possono sovrapporsi. Quando finiscono scompaiono da qui.</li>
-          </Regole>
           {data.eccezioni.length === 0 && <p class="g-empty">Nessuna eccezione in programma.</p>}
           {data.eccezioni.map((e) => (
             <article class="g-card g-ecc" key={e.id} aria-label={e.etichetta}>
@@ -539,9 +574,28 @@ export default function OrariView({ say }: { say: (text: string, opts?: { error?
           <button class="g-btn g-btn--primary g-orari__new" onClick={() => setEditing('nuova')}>
             + Nuova eccezione
           </button>
+          <Regole>
+            <li>Una data o un periodo (dal… al, compreso) con orari propri: festivi, ponti, promozioni.</li>
+            <li>In quelle date valgono solo i turni dell’eccezione: sostituiscono quelli della settimana.</li>
+            <li>«Chiuso» significa nessuna prenotazione in quelle date.</li>
+            <li>Due eccezioni non possono sovrapporsi. Quando finiscono scompaiono da qui.</li>
+          </Regole>
         </section>
       )}
 
+      {editingDay && (
+        <GiornoModal
+          giorno={editingDay}
+          data={data}
+          globale={globale}
+          onClose={() => setEditingDay(null)}
+          onSaved={(o) => {
+            setEditingDay(null);
+            apply(o);
+            say('Orari salvati.');
+          }}
+        />
+      )}
       {editing && (
         <EccezioneModal
           eccezione={editing === 'nuova' ? null : editing}
