@@ -70,6 +70,8 @@ Decisioni del 2026-11-25. Fatta **prima di Stripe** (l'integrazione Stripe è so
 
 **Su un altro PC dopo `git pull`**: serve una migration nuova (tabella `prenotazione`): in `ordini-api` esegui `npm run prisma:generate` e `npm run db:migrate`, poi riavvia API e sito. Nessuna nuova variabile `.env`.
 
+**Su un altro PC dopo `git pull` (orari prenotazioni, 2026-12-10)**: altra migration (`20261210100000_orari_prenotazioni`, crea impostazioni, orari settimanali ed eccezioni con la settimana di partenza): in `ordini-api` `npm run prisma:generate` e `npm run db:migrate`, poi riavvia API e sito. Nessuna nuova variabile `.env`. Il pannello `/gestione` → «Orari» è in locale, non ancora in produzione. **Aperto**: l'intervallo tra gli arrivi ha un valore generale e un override «Ogni» per turno; Aldo ha osservato che con la regola «decide sempre lui» serve poco. Proposta in attesa di risposta: tenere solo il valore generale («Orari proposti ogni (minuti)», serve solo a costruire l'elenco) e togliere «Ogni» dai turni (UI; la colonna può restare nel DB). La cartella `ordini-api/backup-menu-2026-12-09/` (dump del DB) non è nella repo: resta sul PC portatile.
+
 **Principi**
 - **Nessuna tabella dei tavoli**: la sala è variabile (due tavoli da 4 diventano uno da 8). La prenotazione dice solo **quante persone** e **a che ora arrivano**.
 - **Nessuna durata né ora di fine**: Aldo guarda chi è seduto, non gli orari. Niente `durata_minuti`.
