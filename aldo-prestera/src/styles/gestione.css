@@ -1091,3 +1091,29 @@ h2 {
     margin-top: 0;
   }
 }
+
+/* Rimuovi / Aggiungi turno: colori propri per non confonderli con i campi */
+.g-btn.g-turno__del {
+  gap: 6px;
+  padding: 0 16px;
+  border-color: var(--red);
+  background: rgba(184, 38, 45, 0.08);
+  color: var(--red);
+  font-weight: 600;
+}
+.g-btn.g-turno__del:hover:not(:disabled) {
+  background: var(--red);
+  color: var(--white);
+}
+.g-btn.g-turni__add {
+  align-self: stretch;
+  border: 2px dashed var(--ink);
+  background: var(--segment);
+  color: var(--text);
+  font-weight: 600;
+}
+.g-btn.g-turni__add:hover:not(:disabled) {
+  background: var(--ink);
+  border-style: solid;
+  color: var(--on-dark);
+}

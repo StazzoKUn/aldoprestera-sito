@@ -171,7 +171,7 @@ function TurniEditor(p: { turni: TurnoForm[]; globale: number; onChange: (t: Tur
                 />
               </div>
               <button type="button" class="g-btn g-btn--ghost g-turno__del" aria-label={`Rimuovi il turno ${t.nome}`} onClick={() => p.onChange(p.turni.filter((_, j) => j !== i))}>
-                Rimuovi
+                <span aria-hidden="true">×</span> Rimuovi
               </button>
             </div>
             {prev && <p class="g-turno__prev">{prev}</p>}
