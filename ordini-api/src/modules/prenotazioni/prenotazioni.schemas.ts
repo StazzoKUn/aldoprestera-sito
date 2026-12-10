@@ -1,6 +1,6 @@
 // Validazione degli input delle prenotazioni.
-// Gli orari prenotabili (turni, ultimo arrivo) li decide il sito (orderHours in site.ts):
-// qui si controllano solo i limiti di sicurezza (nel futuro, entro 7 giorni) in prenotazioni.service.ts.
+// Gli orari prenotabili (turni, intervallo, eccezioni) stanno nel DB e li imposta Aldo:
+// l'arrivo scelto si controlla in orari.service.ts (verificaArrivo), non qui.
 import { z } from "zod";
 import { idSchema } from "../../lib/schemas.js";
 import { MOTIVI_RIFIUTO_PRENOTAZIONE } from "./prenotazioni.motivi.js";
@@ -11,7 +11,7 @@ export const prenotazioneCreateSchema = z.strictObject({
   cliente_id: idBody,
   // Nessun tetto di persone deciso (decide Aldo): 200 è solo un limite tecnico anti-errore
   persone: z.number().int().min(1).max(200),
-  inizio: z.coerce.date(), // ISO 8601, calcolato dal sito dallo slot scelto
+  inizio: z.coerce.date(), // ISO 8601: l'`inizio` di un arrivo restituito da GET /prenotazioni/orari
   note: z.string().trim().max(1000).nullish(),
 });
 

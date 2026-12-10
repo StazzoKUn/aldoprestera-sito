@@ -35,3 +35,24 @@ export function giornoRoma(ymd = oggiRoma()) {
   const domani = new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
   return { da: mezzanotte(ymd), a: mezzanotte(domani) };
 }
+
+/** Istante UTC dell'orario `minuti` (dalla mezzanotte, anche oltre 1440) del giorno `ymd`, sull'orologio di Roma */
+export function istanteRoma(ymd: string, minuti: number): Date {
+  const [y, m, d] = ymd.split("-").map(Number) as [number, number, number];
+  const guess = Date.UTC(y, m - 1, d, 0, minuti);
+  // Due passaggi: l'offset giusto è quello dell'istante finale, non quello della stima (cambio ora legale)
+  const primo = guess - offsetRoma(new Date(guess));
+  return new Date(guess - offsetRoma(new Date(primo)));
+}
+
+/** Giorno (YYYY-MM-DD) e minuti dalla mezzanotte di un istante, sull'orologio di Roma */
+export function dataEMinutiRoma(istante: Date): { ymd: string; minuti: number } {
+  const muro = new Date(istante.getTime() + offsetRoma(istante));
+  return { ymd: oggiRoma(istante), minuti: muro.getUTCHours() * 60 + muro.getUTCMinutes() };
+}
+
+/** Giorno di calendario `giorni` giorni dopo `ymd` (anche negativo) */
+export function sommaGiorni(ymd: string, giorni: number): string {
+  const [y, m, d] = ymd.split("-").map(Number) as [number, number, number];
+  return new Date(Date.UTC(y, m - 1, d + giorni)).toISOString().slice(0, 10);
+}

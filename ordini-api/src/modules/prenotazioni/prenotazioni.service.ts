@@ -3,17 +3,15 @@
 import { randomBytes } from "node:crypto";
 import { prisma } from "../../db/prisma.js";
 import type { Prisma, StatoPrenotazione } from "../../generated/prisma/client.js";
-import { badRequest, notFound } from "../../lib/errors.js";
-import { giornoRoma, oggiRoma } from "../../lib/tempo.js";
+import { notFound } from "../../lib/errors.js";
+import { giornoRoma } from "../../lib/tempo.js";
 import { lockCliente } from "../clienti/clienti.service.js";
+import { verificaArrivo } from "./orari.service.js";
 import { MOTIVO_SCADENZA_PRENOTAZIONE } from "./prenotazioni.motivi.js";
 import type { PrenotazioneCreate, PrenotazioneStato, PrenotazioneTavolo } from "./prenotazioni.schemas.js";
 import { verificaTransizionePrenotazione } from "./prenotazioni.stato.js";
 
 type Tx = Prisma.TransactionClient;
-
-/** Si prenota fino a questo numero di giorni avanti (oggi compreso, fino a mezzanotte di quel giorno) */
-export const GIORNI_ANTICIPO = 7;
 
 // Cosa include la scheda: i dati di contatto si leggono da cliente (nessun dato duplicato)
 const includeScheda = {
@@ -44,9 +42,9 @@ function scheda(p: PrenotazioneScheda) {
 
 // ---------------------------------------------------------------- creazione
 
-/** Crea la richiesta (stato "richiesta") dopo aver bloccato il cliente. Orario nel futuro ed entro 7 giorni. */
+/** Crea la richiesta (stato "richiesta") dopo aver bloccato il cliente. L'orario deve essere un arrivo prenotabile adesso (orari.service.ts). */
 export async function createPrenotazione(input: PrenotazioneCreate) {
-  verificaFinestra(input.inizio);
+  await verificaArrivo(input.inizio);
   return prisma.$transaction(async (tx) => {
     await lockCliente(tx, input.cliente_id);
     const { id } = await tx.prenotazione.create({
@@ -61,25 +59,6 @@ export async function createPrenotazione(input: PrenotazioneCreate) {
     });
     return scheda(await tx.prenotazione.findUniqueOrThrow({ where: { id }, include: includeScheda }));
   });
-}
-
-// Sicurezza lato server: l'orario scelto non può essere passato né oltre i 7 giorni.
-// Turni e ultimo arrivo (16:00 pranzo, 23:00 cena) sono regole del sito (site.ts), non duplicate qui.
-function verificaFinestra(inizio: Date) {
-  const limite = giornoRoma(giornoDopo(oggiRoma(), GIORNI_ANTICIPO)).a; // mezzanotte dopo l'ultimo giorno prenotabile
-  if (inizio.getTime() <= Date.now()) {
-    throw badRequest("L'orario della prenotazione è già passato", [{ path: "inizio", message: "deve essere nel futuro" }]);
-  }
-  if (inizio.getTime() >= limite.getTime()) {
-    throw badRequest(`Si prenota al massimo ${GIORNI_ANTICIPO} giorni avanti`, [
-      { path: "inizio", message: `oltre i ${GIORNI_ANTICIPO} giorni consentiti` },
-    ]);
-  }
-}
-
-function giornoDopo(ymd: string, giorni: number) {
-  const [y, m, d] = ymd.split("-").map(Number) as [number, number, number];
-  return new Date(Date.UTC(y, m - 1, d + giorni)).toISOString().slice(0, 10);
 }
 
 // Codice casuale (128 bit, 22 caratteri URL-safe) per la pagina di attesa: non indovinabile

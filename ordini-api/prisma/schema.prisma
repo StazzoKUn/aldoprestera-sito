@@ -238,6 +238,73 @@ model Prenotazione {
   @@map("prenotazione")
 }
 
+// Orari prenotabili, a tre livelli (il più specifico vince):
+//   1. ImpostazioniPrenotazioni: valori globali (intervallo tra gli arrivi, anticipo, giorni avanti);
+//   2. OrarioSettimanale: i turni di ogni giorno della settimana;
+//   3. EccezionePrenotazione (+ EccezioneTurno): una data o un periodo che SOSTITUISCE
+//      per intero la settimana standard (nessun turno = chiuso).
+// Gli orari sono minuti dalla mezzanotte sull'orologio di Roma (es. 17:30 = 1050; oltre
+// la mezzanotte si supera 1440), NON istanti UTC: sono regole ricorrenti. Le date delle
+// eccezioni sono DATE senza fuso. Prenotazione.inizio resta UTC e non cambia.
+// Gli arrivi di un turno partono da primo_arrivo e avanzano di intervallo_minuti fino a ultimo_arrivo
+// (incluso solo se l'intervallo lo raggiunge). Il controllo è in ordini-api, non nel sito.
+
+// Una sola riga (id = 1), creata dalla migration: Aldo la modifica, non si crea né si cancella.
+model ImpostazioniPrenotazioni {
+  id                     Int      @id @default(1)
+  intervallo_minuti      Int      @default(15) @db.SmallInt // minuti tra un arrivo e il successivo, se il turno non ha il suo
+  anticipo_minimo_minuti Int      @default(30) @db.SmallInt // oggi si prenota solo oltre ora + questi minuti
+  giorni_anticipo        Int      @default(7) @db.SmallInt // si prenota fino a questi giorni avanti (oggi compreso)
+  aggiornato_il          DateTime @updatedAt @db.DateTime(3)
+
+  @@map("impostazioni_prenotazioni")
+}
+
+// Turni standard: nessuna riga per un giorno = chiuso.
+model OrarioSettimanale {
+  id                BigInt @id @default(autoincrement())
+  giorno_settimana  Int    @db.TinyInt // 0 = domenica … 6 = sabato
+  nome              String @db.VarChar(50) // "Pranzo", "Cena": solo per il pannello
+  primo_arrivo      Int    @db.SmallInt // minuti dalla mezzanotte
+  ultimo_arrivo     Int    @db.SmallInt
+  intervallo_minuti Int?   @db.SmallInt // vuoto = usa quello globale
+
+  @@unique([giorno_settimana, primo_arrivo])
+  @@map("orario_settimanale")
+}
+
+// Data o periodo (data_da…data_a inclusi, uguali per un giorno solo) con orari propri.
+// I periodi non si sovrappongono: lo controlla l'API (MariaDB non lo esprime come vincolo).
+model EccezionePrenotazione {
+  id            BigInt   @id @default(autoincrement())
+  data_da       DateTime @db.Date
+  data_a        DateTime @db.Date
+  etichetta     String   @db.VarChar(100) // es. "Capodanno", "Promozione di giugno"
+  creato_il     DateTime @default(now()) @db.DateTime(3)
+  aggiornato_il DateTime @updatedAt @db.DateTime(3)
+
+  // Nessun turno = giorni chiusi.
+  turni EccezioneTurno[]
+
+  @@index([data_da, data_a])
+  @@map("eccezione_prenotazione")
+}
+
+model EccezioneTurno {
+  id                BigInt @id @default(autoincrement())
+  eccezione_id      BigInt
+  nome              String @db.VarChar(50)
+  primo_arrivo      Int    @db.SmallInt
+  ultimo_arrivo     Int    @db.SmallInt
+  intervallo_minuti Int?   @db.SmallInt // vuoto = usa quello globale
+
+  // I turni fanno parte dell'eccezione: se sparisce, spariscono anche loro.
+  eccezione EccezionePrenotazione @relation(fields: [eccezione_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([eccezione_id])
+  @@map("eccezione_turno")
+}
+
 // Account di Aldo per /gestione: uno solo, senza ruoli (creato con `npm run admin:crea`).
 model Utente {
   id                BigInt    @id @default(autoincrement())
