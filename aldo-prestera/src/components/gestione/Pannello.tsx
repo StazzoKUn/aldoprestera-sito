@@ -4,6 +4,7 @@ import { MOTIVI_RIFIUTO } from '../../lib/motivi';
 import type { Scheda } from '../../lib/gestione';
 import { api } from './api';
 import { Modal } from './Modal';
+import OrariView from './OrariView';
 import {
   CancelReservationModal,
   PrenotazioniColumns,
@@ -287,7 +288,7 @@ export default function Pannello({ userName, logo }: Props) {
   /** si incrementa a ogni aggiornamento: lo storico si ricarica insieme alle liste */
   const [tick, setTick] = useState(0);
   // Prenotazioni tavolo
-  const [area, setArea] = useState<'ordini' | 'prenotazioni'>('ordini');
+  const [area, setArea] = useState<'ordini' | 'prenotazioni' | 'orari'>('ordini');
   const [prenLists, setPrenLists] = useState<PrenLists | null>(null);
   const [prenTab, setPrenTab] = useState<Tab>('da');
   const [prenRejecting, setPrenRejecting] = useState<PrenCard | null>(null);
@@ -540,9 +541,14 @@ export default function Pannello({ userName, logo }: Props) {
           Prenotazioni
           <span class={`g-badge${pendingBookings > 0 ? ' g-badge--alert' : ''}`}>{pendingBookings}</span>
         </button>
+        <button class={area === 'orari' ? 'is-active' : ''} aria-current={area === 'orari' ? 'true' : undefined} onClick={() => setArea('orari')}>
+          Orari
+        </button>
       </nav>
 
-      {area === 'prenotazioni' ? (
+      {area === 'orari' ? (
+        <OrariView say={say} />
+      ) : area === 'prenotazioni' ? (
         <>
           <nav class="g-tabs" aria-label="Liste prenotazioni">
             {tabs.map((t) => (

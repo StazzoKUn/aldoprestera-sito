@@ -885,3 +885,124 @@ h2 {
 .g-table .g-label {
   margin-top: 0;
 }
+
+/* ---------- Sezione Orari (quando si può prenotare) ---------- */
+.g-orari {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 18px 12px 96px;
+  max-width: 880px;
+  margin: 0 auto;
+}
+.g-orari__sec h2 {
+  font-size: 30px;
+  margin-bottom: 4px;
+}
+.g-orari__sec > .g-btn {
+  margin-top: 14px;
+}
+.g-orari__avviso {
+  border: 1px solid var(--red);
+  border-left-width: 5px;
+  background: var(--white);
+  padding: 14px 16px;
+  font-size: 15px;
+}
+.g-orari__avviso p {
+  margin: 6px 0;
+  color: var(--muted-2);
+}
+.g-orari__avviso ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+.g-orari__imp {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0 14px;
+}
+.g-giorno {
+  border: 0;
+  border-top: 1px solid var(--border);
+  padding: 4px 0 12px;
+  margin: 0;
+}
+.g-giorno legend {
+  padding: 8px 0 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 24px;
+}
+.g-turni {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.g-turni__vuoto {
+  margin: 0;
+}
+.g-turni__add {
+  align-self: flex-start;
+  min-height: 44px;
+}
+.g-turno {
+  background: var(--white);
+  border: 1px solid var(--border);
+  padding: 4px 12px 12px;
+  border-radius: 6px;
+}
+.g-turno__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 10px;
+  align-items: end;
+}
+.g-turno__f--nome {
+  grid-column: 1 / -1;
+}
+.g-turno__del {
+  grid-column: 1 / -1;
+  margin-top: 10px;
+  min-height: 44px;
+}
+.g-turno__prev {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--muted-2);
+}
+.g-ecc__nome {
+  font-size: 24px;
+}
+.g-ecc__turni {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 15px;
+}
+.g-ecc__date {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 10px;
+}
+.g-ecc__chiuso {
+  margin: 14px 0 6px;
+}
+@media (min-width: 768px) {
+  .g-orari {
+    padding: 24px 16px 96px;
+  }
+  .g-orari__imp {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  /* Una riga sola nella settimana standard; nel modulo delle eccezioni (finestra stretta) il turno resta su due colonne */
+  .g-giorno .g-turno__grid {
+    grid-template-columns: 2fr 1fr 1fr 1.2fr auto;
+  }
+  .g-giorno .g-turno__f--nome {
+    grid-column: auto;
+  }
+  .g-giorno .g-turno__del {
+    grid-column: auto;
+    margin-top: 0;
+  }
+}

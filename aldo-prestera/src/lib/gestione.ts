@@ -84,7 +84,8 @@ export interface SchedaPrenotazione {
  */
 export async function pannello(
   ctx: { request: Request; cookies: AstroCookies },
-  opts: { write?: boolean },
+  /** `dettagli`: nei 400 di validazione aggiunge i messaggi precisi dell'API (es. «turni sovrapposti») */
+  opts: { write?: boolean; dettagli?: boolean },
   run: (session: string) => Promise<unknown>,
 ): Promise<Response> {
   if (opts.write && !originOk(ctx.request)) return json({ ok: false, error: 'Richiesta non valida.' }, 403);
@@ -95,7 +96,11 @@ export async function pannello(
   } catch (err) {
     if (err instanceof ApiError) {
       if (err.status === 401) return json({ ok: false, error: 'Sessione scaduta: accedi di nuovo.' }, 401);
-      if ([400, 404, 409].includes(err.status)) return json({ ok: false, error: err.apiMessage ?? 'Operazione non valida.' }, err.status);
+      if ([400, 404, 409].includes(err.status)) {
+        const dettagli = opts.dettagli && err.status === 400 ? err.apiDetails : [];
+        const error = dettagli.length ? dettagli.join(' · ') : (err.apiMessage ?? 'Operazione non valida.');
+        return json({ ok: false, error }, err.status);
+      }
     }
     console.error('[gestione] errore', err);
     return json({ ok: false, error: 'Servizio non disponibile.' }, 503);
@@ -112,4 +117,26 @@ export async function currentUser(cookies: AstroCookies): Promise<Utente | null>
     if (err instanceof ApiError && err.status === 401) return null;
     throw err;
   }
+}
+
+/**
+ * Inoltra a ordini-api una modifica degli orari prenotabili (corpo JSON così com'è: lo valida l'API).
+ * Il browser usa solo POST; il metodo vero verso l'API (PATCH/PUT/DELETE) lo sceglie la route del sito.
+ */
+export async function inoltraOrari(
+  ctx: { request: Request; cookies: AstroCookies },
+  method: 'POST' | 'PATCH' | 'PUT' | 'DELETE',
+  path: string,
+): Promise<Response> {
+  let body: unknown;
+  if (method !== 'DELETE') {
+    try {
+      body = await ctx.request.json();
+    } catch {
+      return json({ ok: false, error: 'Richiesta non valida.' }, 400);
+    }
+  }
+  return pannello(ctx, { write: true, dettagli: true }, (session) =>
+    call<object>(`/gestione/orari-prenotazioni${path}`, { method, body, session }),
+  );
 }

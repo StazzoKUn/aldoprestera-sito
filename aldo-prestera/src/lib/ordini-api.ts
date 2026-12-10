@@ -18,6 +18,16 @@ export class ApiError extends Error {
     super(message);
   }
 
+  /** Messaggi di dettaglio di una validazione fallita (es. "turni sovrapposti"), se ci sono */
+  get apiDetails(): string[] {
+    try {
+      const d = (JSON.parse(this.detail) as { error?: { details?: unknown } }).error?.details;
+      return Array.isArray(d) ? d.map((x) => (x as { message?: unknown })?.message).filter((m): m is string => typeof m === 'string') : [];
+    } catch {
+      return [];
+    }
+  }
+
   /** Messaggio d'errore pulito di ordini-api, se c'è (es. "Cambio di stato non consentito") */
   get apiMessage(): string | null {
     try {

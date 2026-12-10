@@ -1,0 +1,529 @@
+import { useEffect, useState } from 'preact/hooks';
+import { api } from './api';
+import { Modal } from './Modal';
+
+// Sezione "Orari" del pannello di Aldo: quando si può prenotare un tavolo.
+// Tre livelli (vince il più specifico): impostazioni globali → settimana standard → eccezioni per data o periodo.
+// Un'eccezione sostituisce per intero la giornata della settimana standard (nessun turno = chiuso).
+// Le regole le applica ordini-api: qui si modificano soltanto. Le prenotazioni già prese non cambiano mai.
+
+interface TurnoApi {
+  nome: string;
+  primo_arrivo: string;
+  ultimo_arrivo: string;
+  intervallo_minuti: number | null;
+}
+interface Impostazioni {
+  intervallo_minuti: number;
+  anticipo_minimo_minuti: number;
+  giorni_anticipo: number;
+}
+interface Eccezione {
+  id: string;
+  data_da: string;
+  data_a: string;
+  etichetta: string;
+  turni: TurnoApi[];
+}
+interface FuoriOrario {
+  id: string;
+  stato: 'richiesta' | 'confermata';
+  inizio: string;
+  persone: number;
+  nome_cliente: string;
+}
+interface Orari {
+  impostazioni: Impostazioni;
+  settimana: (TurnoApi & { giorno_settimana: number })[];
+  eccezioni: Eccezione[];
+  prenotazioni_fuori_orario: FuoriOrario[];
+}
+
+/** Un turno come lo si modifica nei campi: orari "HH:MM" del giorno (un ultimo arrivo minore del primo è dopo mezzanotte) */
+interface TurnoForm {
+  nome: string;
+  primo: string;
+  ultimo: string;
+  /** Vuoto = vale l'intervallo globale */
+  intervallo: string;
+}
+
+const GIORNI = [
+  { n: 1, nome: 'Lunedì' },
+  { n: 2, nome: 'Martedì' },
+  { n: 3, nome: 'Mercoledì' },
+  { n: 4, nome: 'Giovedì' },
+  { n: 5, nome: 'Venerdì' },
+  { n: 6, nome: 'Sabato' },
+  { n: 0, nome: 'Domenica' },
+];
+
+const NUOVO_TURNO: TurnoForm = { nome: 'Cena', primo: '19:00', ultimo: '22:30', intervallo: '' };
+
+/* ---------- Orari: conversioni ---------- */
+
+const toMin = (hm: string) => {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(hm);
+  return m ? Number(m[1]) * 60 + Number(m[2]) : NaN;
+};
+const hm = (min: number) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
+
+/** Dall'API ("24:30") ai campi ("00:30") */
+const toForm = (t: TurnoApi): TurnoForm => ({
+  nome: t.nome,
+  primo: hm(toMin(t.primo_arrivo) % 1440),
+  ultimo: hm(toMin(t.ultimo_arrivo) % 1440),
+  intervallo: t.intervallo_minuti === null ? '' : String(t.intervallo_minuti),
+});
+
+/** Minuti di primo e ultimo arrivo; un ultimo arrivo minore del primo è dopo mezzanotte (+24 ore) */
+const range = (f: TurnoForm): [number, number] | null => {
+  const p = toMin(f.primo);
+  let u = toMin(f.ultimo);
+  if (Number.isNaN(p) || Number.isNaN(u)) return null;
+  if (u < p) u += 1440;
+  return [p, u];
+};
+
+/** Dai campi all'API ("00:30" dopo le 19:00 → "24:30") */
+const toApi = (f: TurnoForm): TurnoApi => {
+  const r = range(f) ?? [0, 0];
+  return {
+    nome: f.nome.trim(),
+    primo_arrivo: hm(r[0]),
+    ultimo_arrivo: hm(r[1]),
+    intervallo_minuti: f.intervallo.trim() === '' ? null : Number(f.intervallo),
+  };
+};
+
+/** "19:00–00:30": gli orari oltre mezzanotte si mostrano come si leggono sull'orologio */
+const orario = (t: TurnoApi) => {
+  const f = toForm(t);
+  return f.primo === f.ultimo ? f.primo : `${f.primo}–${f.ultimo}`;
+};
+
+/** Anteprima degli arrivi che vedrà il cliente: "19:00, 19:30 … 21:00 · 5 arrivi" */
+const anteprima = (f: TurnoForm, globale: number): string => {
+  const r = range(f);
+  const passo = f.intervallo.trim() === '' ? globale : Number(f.intervallo);
+  if (!r || !Number.isInteger(passo) || passo < 5) return '';
+  const out: string[] = [];
+  for (let t = r[0]; t <= r[1] && out.length < 200; t += passo) out.push(hm(t % 1440));
+  const lista = out.length <= 8 ? out.join(', ') : `${out.slice(0, 3).join(', ')} … ${out[out.length - 1]}`;
+  return `${lista} · ${out.length} ${out.length === 1 ? 'arrivo' : 'arrivi'}`;
+};
+
+const dataBreve = (ymd: string) =>
+  new Intl.DateTimeFormat('it-IT', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(`${ymd}T12:00:00Z`)).replace(/\./g, '');
+const periodo = (e: { data_da: string; data_a: string }) =>
+  e.data_da === e.data_a ? dataBreve(e.data_da) : `dal ${dataBreve(e.data_da)} al ${dataBreve(e.data_a)}`;
+const quando = (iso: string) =>
+  new Intl.DateTimeFormat('it-IT', { timeZone: 'Europe/Rome', hourCycle: 'h23', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+    .format(new Date(iso))
+    .replace(/\./g, '');
+const oggi = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' }).format(new Date());
+
+/* ---------- Editor dei turni (settimana ed eccezioni) ---------- */
+
+function TurniEditor(p: { turni: TurnoForm[]; globale: number; onChange: (t: TurnoForm[]) => void; idPrefix: string; vuoto?: string }) {
+  const set = (i: number, k: keyof TurnoForm, v: string) => p.onChange(p.turni.map((t, j) => (j === i ? { ...t, [k]: v } : t)));
+  return (
+    <div class="g-turni">
+      {p.turni.length === 0 && p.vuoto && <p class="g-empty g-turni__vuoto">{p.vuoto}</p>}
+      {p.turni.map((t, i) => {
+        const id = `${p.idPrefix}-${i}`;
+        const prev = anteprima(t, p.globale);
+        return (
+          <div class="g-turno" key={i}>
+            <div class="g-turno__grid">
+              <div class="g-turno__f g-turno__f--nome">
+                <label class="g-label" for={`${id}-n`}>
+                  Nome turno
+                </label>
+                <input id={`${id}-n`} class="g-input" type="text" maxLength={50} value={t.nome} onInput={(e) => set(i, 'nome', (e.currentTarget as HTMLInputElement).value)} />
+              </div>
+              <div class="g-turno__f">
+                <label class="g-label" for={`${id}-p`}>
+                  Primo arrivo
+                </label>
+                <input id={`${id}-p`} class="g-input" type="time" value={t.primo} onInput={(e) => set(i, 'primo', (e.currentTarget as HTMLInputElement).value)} />
+              </div>
+              <div class="g-turno__f">
+                <label class="g-label" for={`${id}-u`}>
+                  Ultimo arrivo
+                </label>
+                <input id={`${id}-u`} class="g-input" type="time" value={t.ultimo} onInput={(e) => set(i, 'ultimo', (e.currentTarget as HTMLInputElement).value)} />
+              </div>
+              <div class="g-turno__f">
+                <label class="g-label" for={`${id}-i`}>
+                  Ogni (minuti)
+                </label>
+                <input
+                  id={`${id}-i`}
+                  class="g-input"
+                  type="number"
+                  inputMode="numeric"
+                  min={5}
+                  max={180}
+                  placeholder={`${p.globale} (standard)`}
+                  value={t.intervallo}
+                  onInput={(e) => set(i, 'intervallo', (e.currentTarget as HTMLInputElement).value)}
+                />
+              </div>
+              <button type="button" class="g-btn g-btn--ghost g-turno__del" aria-label={`Rimuovi il turno ${t.nome}`} onClick={() => p.onChange(p.turni.filter((_, j) => j !== i))}>
+                Rimuovi
+              </button>
+            </div>
+            {prev && <p class="g-turno__prev">{prev}</p>}
+          </div>
+        );
+      })}
+      <button type="button" class="g-btn g-btn--ghost g-turni__add" onClick={() => p.onChange([...p.turni, { ...NUOVO_TURNO }])}>
+        + Aggiungi turno
+      </button>
+    </div>
+  );
+}
+
+/* ---------- Modali ---------- */
+
+function EccezioneModal(p: {
+  eccezione: Eccezione | null;
+  globale: number;
+  onClose: () => void;
+  onSaved: (o: Orari) => void;
+}) {
+  const e = p.eccezione;
+  const [etichetta, setEtichetta] = useState(e?.etichetta ?? '');
+  const [da, setDa] = useState(e?.data_da ?? '');
+  const [a, setA] = useState(e?.data_a ?? '');
+  const [chiuso, setChiuso] = useState(e ? e.turni.length === 0 : false);
+  const [turni, setTurni] = useState<TurnoForm[]>(e ? e.turni.map(toForm) : [{ ...NUOVO_TURNO }]);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const save = async () => {
+    setError('');
+    if (!etichetta.trim()) return setError('Scrivi un nome (es. «Capodanno»).');
+    if (!da) return setError('Scegli la data di inizio.');
+    const fine = a || da;
+    if (!chiuso && turni.length === 0) return setError('Aggiungi almeno un turno, oppure segna il giorno come chiuso.');
+    if (!chiuso && turni.some((t) => !t.nome.trim() || range(t) === null)) return setError('Compila nome e orari di ogni turno.');
+    setBusy(true);
+    const res = await api(e ? `/api/gestione/orari/eccezioni/${e.id}` : '/api/gestione/orari/eccezioni', {
+      data_da: da,
+      data_a: fine,
+      etichetta: etichetta.trim(),
+      turni: chiuso ? [] : turni.map(toApi),
+    });
+    setBusy(false);
+    if (!res.ok) return setError(res.data?.error ?? 'Non salvato: controlla la connessione.');
+    p.onSaved(res.data);
+  };
+
+  return (
+    <Modal title={e ? 'Modifica eccezione' : 'Nuova eccezione'} onClose={p.onClose}>
+      <p class="g-modal__hint">Per queste date valgono solo gli orari che indichi qui: sostituiscono quelli della settimana.</p>
+      <label class="g-label" for="ecc-nome">
+        Nome
+      </label>
+      <input id="ecc-nome" class="g-input" type="text" maxLength={100} placeholder="Es. Capodanno, Promozione di giugno" value={etichetta} onInput={(ev) => setEtichetta((ev.currentTarget as HTMLInputElement).value)} />
+      <div class="g-ecc__date">
+        <div>
+          <label class="g-label" for="ecc-da">
+            Dal
+          </label>
+          <input
+            id="ecc-da"
+            class="g-input"
+            type="date"
+            min={oggi()}
+            value={da}
+            onInput={(ev) => {
+              const v = (ev.currentTarget as HTMLInputElement).value;
+              setDa(v);
+              if (!a || a < v) setA(v); // il periodo non può finire prima di iniziare
+            }}
+          />
+        </div>
+        <div>
+          <label class="g-label" for="ecc-a">
+            Al (compreso)
+          </label>
+          <input id="ecc-a" class="g-input" type="date" min={da || oggi()} value={a} onInput={(ev) => setA((ev.currentTarget as HTMLInputElement).value)} />
+        </div>
+      </div>
+      <label class="g-radio g-ecc__chiuso">
+        <input type="checkbox" checked={chiuso} onChange={(ev) => setChiuso((ev.currentTarget as HTMLInputElement).checked)} />
+        <span>Chiuso: nessuna prenotazione in queste date</span>
+      </label>
+      {!chiuso && <TurniEditor turni={turni} globale={p.globale} onChange={setTurni} idPrefix="ecc-t" />}
+      {error && (
+        <p class="g-error" role="alert">
+          {error}
+        </p>
+      )}
+      <div class="g-modal__actions">
+        <button class="g-btn g-btn--ghost" onClick={p.onClose}>
+          Indietro
+        </button>
+        <button class="g-btn g-btn--primary" disabled={busy} onClick={save}>
+          {busy ? 'Salvo…' : 'Salva'}
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+function EliminaModal(p: { eccezione: Eccezione; onClose: () => void; onDone: (o: Orari) => void }) {
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const go = async () => {
+    setBusy(true);
+    const res = await api(`/api/gestione/orari/eccezioni/${p.eccezione.id}/elimina`, {});
+    setBusy(false);
+    if (!res.ok) return setError(res.data?.error ?? 'Non eliminata: controlla la connessione.');
+    p.onDone(res.data);
+  };
+  return (
+    <Modal title={`Elimina · ${p.eccezione.etichetta}`} onClose={p.onClose}>
+      <p class="g-modal__hint">
+        Per {periodo(p.eccezione)} tornano a valere gli orari della settimana standard. Le prenotazioni già prese non cambiano.
+      </p>
+      {error && (
+        <p class="g-error" role="alert">
+          {error}
+        </p>
+      )}
+      <div class="g-modal__actions">
+        <button class="g-btn g-btn--ghost" onClick={p.onClose}>
+          Indietro
+        </button>
+        <button class="g-btn g-btn--danger" disabled={busy} onClick={go}>
+          Elimina eccezione
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+/* ---------- Sezione ---------- */
+
+const settimanaForm = (o: Orari): Record<number, TurnoForm[]> => {
+  const w: Record<number, TurnoForm[]> = { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
+  for (const t of o.settimana) w[t.giorno_settimana]!.push(toForm(t));
+  return w;
+};
+
+export default function OrariView({ say }: { say: (text: string, opts?: { error?: boolean }) => void }) {
+  const [data, setData] = useState<Orari | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [imp, setImp] = useState({ intervallo: '', anticipo: '', giorni: '' });
+  const [week, setWeek] = useState<Record<number, TurnoForm[]>>({});
+  const [weekDirty, setWeekDirty] = useState(false);
+  const [busy, setBusy] = useState('');
+  const [editing, setEditing] = useState<Eccezione | 'nuova' | null>(null);
+  const [deleting, setDeleting] = useState<Eccezione | null>(null);
+
+  /** Sostituisce lo stato con quello restituito dall'API e riallinea i campi */
+  const apply = (o: Orari) => {
+    setData(o);
+    setImp({ intervallo: String(o.impostazioni.intervallo_minuti), anticipo: String(o.impostazioni.anticipo_minimo_minuti), giorni: String(o.impostazioni.giorni_anticipo) });
+    setWeek(settimanaForm(o));
+    setWeekDirty(false);
+  };
+
+  const load = async () => {
+    const res = await api('/api/gestione/orari');
+    if (res.ok && res.data) {
+      setFailed(false);
+      apply(res.data);
+    } else setFailed(true);
+  };
+  useEffect(() => {
+    load();
+  }, []);
+
+  if (!data) {
+    return failed ? (
+      <main class="g-orari">
+        <p class="g-empty">
+          Non riesco a caricare gli orari.{' '}
+          <button class="g-link" onClick={load}>
+            Riprova
+          </button>
+        </p>
+      </main>
+    ) : (
+      <p class="g-empty">Carico gli orari…</p>
+    );
+  }
+
+  const globale = data.impostazioni.intervallo_minuti;
+  const nuovoGlobale = Number(imp.intervallo) >= 5 ? Number(imp.intervallo) : globale;
+
+  const saveImp = async () => {
+    setBusy('imp');
+    const res = await api('/api/gestione/orari/impostazioni', {
+      intervallo_minuti: Number(imp.intervallo),
+      anticipo_minimo_minuti: Number(imp.anticipo),
+      giorni_anticipo: Number(imp.giorni),
+    });
+    setBusy('');
+    if (res.ok) {
+      apply(res.data);
+      say('Impostazioni salvate.');
+    } else say(res.data?.error ?? 'Non salvato: controlla la connessione.', { error: true });
+  };
+
+  const saveWeek = async () => {
+    for (const g of GIORNI) {
+      if ((week[g.n] ?? []).some((t) => !t.nome.trim() || range(t) === null)) return say(`${g.nome}: compila nome e orari di ogni turno.`, { error: true });
+    }
+    setBusy('week');
+    const res = await api('/api/gestione/orari/settimana', {
+      turni: GIORNI.flatMap((g) => (week[g.n] ?? []).map((t) => ({ giorno_settimana: g.n, ...toApi(t) }))),
+    });
+    setBusy('');
+    if (res.ok) {
+      apply(res.data);
+      say('Settimana salvata.');
+    } else say(res.data?.error ?? 'Non salvata: controlla la connessione.', { error: true });
+  };
+
+  const fuori = data.prenotazioni_fuori_orario;
+
+  return (
+    <main class="g-orari">
+      {fuori.length > 0 && (
+        <section class="g-orari__avviso" role="alert" aria-label="Prenotazioni fuori orario">
+          <strong>
+            {fuori.length === 1 ? '1 prenotazione resta' : `${fuori.length} prenotazioni restano`} fuori dagli orari attuali.
+          </strong>
+          <p>Non sono state toccate: controlla se puoi accoglierle oppure avvisa i clienti dalla sezione Prenotazioni.</p>
+          <ul>
+            {fuori.map((f) => (
+              <li key={f.id}>
+                {quando(f.inizio)} · {f.nome_cliente} · {f.persone === 1 ? '1 persona' : `${f.persone} persone`} ({f.stato === 'richiesta' ? 'da confermare' : 'confermata'})
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section class="g-orari__sec" aria-labelledby="ora-imp">
+        <h2 id="ora-imp">Impostazioni generali</h2>
+        <div class="g-orari__imp">
+          <div>
+            <label class="g-label" for="imp-int">
+              Arrivi ogni (minuti)
+            </label>
+            <input id="imp-int" class="g-input" type="number" inputMode="numeric" min={5} max={180} value={imp.intervallo} onInput={(e) => setImp({ ...imp, intervallo: (e.currentTarget as HTMLInputElement).value })} />
+          </div>
+          <div>
+            <label class="g-label" for="imp-ant">
+              Anticipo minimo (minuti)
+            </label>
+            <input id="imp-ant" class="g-input" type="number" inputMode="numeric" min={0} max={1440} value={imp.anticipo} onInput={(e) => setImp({ ...imp, anticipo: (e.currentTarget as HTMLInputElement).value })} />
+          </div>
+          <div>
+            <label class="g-label" for="imp-gio">
+              Si prenota fino a (giorni)
+            </label>
+            <input id="imp-gio" class="g-input" type="number" inputMode="numeric" min={0} max={90} value={imp.giorni} onInput={(e) => setImp({ ...imp, giorni: (e.currentTarget as HTMLInputElement).value })} />
+          </div>
+        </div>
+        <p class="g-modal__hint">
+          «Arrivi ogni» vale per tutti i turni che non hanno un intervallo proprio. L’anticipo minimo è il margine rispetto all’ora attuale (oggi non si prenota un arrivo troppo vicino).
+        </p>
+        <button class="g-btn g-btn--primary" disabled={busy === 'imp'} onClick={saveImp}>
+          {busy === 'imp' ? 'Salvo…' : 'Salva impostazioni'}
+        </button>
+      </section>
+
+      <section class="g-orari__sec" aria-labelledby="ora-sett">
+        <h2 id="ora-sett">Settimana standard</h2>
+        <p class="g-modal__hint">I turni in cui si può prenotare ogni giorno. Un giorno senza turni è chiuso. Se un turno finisce dopo mezzanotte scrivi l’orario del giorno dopo (es. 00:30).</p>
+        {GIORNI.map((g) => (
+          <fieldset class="g-giorno" key={g.n}>
+            <legend>{g.nome}</legend>
+            <TurniEditor
+              turni={week[g.n] ?? []}
+              globale={nuovoGlobale}
+              idPrefix={`w${g.n}`}
+              vuoto="Chiuso"
+              onChange={(t) => {
+                setWeek({ ...week, [g.n]: t });
+                setWeekDirty(true);
+              }}
+            />
+          </fieldset>
+        ))}
+        <button class="g-btn g-btn--primary" disabled={busy === 'week' || !weekDirty} onClick={saveWeek}>
+          {busy === 'week' ? 'Salvo…' : 'Salva settimana'}
+        </button>
+      </section>
+
+      <section class="g-orari__sec" aria-labelledby="ora-ecc">
+        <h2 id="ora-ecc">Eccezioni</h2>
+        <p class="g-modal__hint">Festivi, ponti, promozioni: una data o un periodo con orari propri, oppure chiuso.</p>
+        {data.eccezioni.length === 0 && <p class="g-empty">Nessuna eccezione in programma.</p>}
+        {data.eccezioni.map((e) => (
+          <article class="g-card g-ecc" key={e.id} aria-label={e.etichetta}>
+            <header class="g-card__head">
+              <span class="g-card__time g-ecc__nome">{e.etichetta}</span>
+              <span class="g-tag g-tag--consegna">{periodo(e)}</span>
+            </header>
+            {e.turni.length === 0 ? (
+              <p class="g-card__reason">Chiuso: nessuna prenotazione</p>
+            ) : (
+              <ul class="g-ecc__turni">
+                {e.turni.map((t, i) => (
+                  <li key={i}>
+                    <strong>{t.nome}</strong> {orario(t)}
+                    {t.intervallo_minuti ? ` · ogni ${t.intervallo_minuti} min` : ''}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div class="g-card__actions">
+              <button class="g-btn g-btn--ghost" onClick={() => setEditing(e)}>
+                Modifica
+              </button>
+              <button class="g-btn g-btn--danger" onClick={() => setDeleting(e)}>
+                Elimina
+              </button>
+            </div>
+          </article>
+        ))}
+        <button class="g-btn g-btn--ghost" onClick={() => setEditing('nuova')}>
+          + Nuova eccezione
+        </button>
+      </section>
+
+      {editing && (
+        <EccezioneModal
+          eccezione={editing === 'nuova' ? null : editing}
+          globale={globale}
+          onClose={() => setEditing(null)}
+          onSaved={(o) => {
+            setEditing(null);
+            apply(o);
+            say('Eccezione salvata.');
+          }}
+        />
+      )}
+      {deleting && (
+        <EliminaModal
+          eccezione={deleting}
+          onClose={() => setDeleting(null)}
+          onDone={(o) => {
+            setDeleting(null);
+            apply(o);
+            say('Eccezione eliminata.');
+          }}
+        />
+      )}
+    </main>
+  );
+}
