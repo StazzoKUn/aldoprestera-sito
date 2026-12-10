@@ -1133,3 +1133,133 @@ h2 {
     grid-template-columns: repeat(7, minmax(0, 1fr));
   }
 }
+
+/* Calendario delle eccezioni */
+.g-cal {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 14px;
+}
+.g-cal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.g-cal__title {
+  margin: 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 28px;
+  text-transform: capitalize;
+}
+.g-cal__nav {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0;
+  font-size: 22px;
+  letter-spacing: 0;
+}
+.g-cal__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.g-cal__dow {
+  padding: 4px 0;
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.g-cal__day {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 52px;
+  padding: 6px;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color 0.18s, background-color 0.18s, color 0.18s;
+}
+.g-cal__day:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+.g-cal__day:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.g-cal__n {
+  font-size: 15px;
+  font-weight: 500;
+}
+.g-cal__lab {
+  display: none;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 11px;
+}
+.g-cal__day.is-today {
+  border: 2px solid var(--ink);
+}
+.g-cal__day.is-special {
+  border-color: var(--red);
+  background: var(--white);
+  color: var(--red);
+  box-shadow: inset 0 -4px 0 var(--red);
+}
+.g-cal__day.is-closed {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--on-dark);
+}
+.g-cal__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--muted-2);
+}
+.g-cal__dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 4px;
+  vertical-align: -1px;
+  border-radius: 2px;
+  border: 1px solid var(--border-2);
+}
+.g-cal__dot--special {
+  border-color: var(--red);
+  box-shadow: inset 0 -3px 0 var(--red);
+}
+.g-cal__dot--closed {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.g-cal__dot--today {
+  border: 2px solid var(--ink);
+}
+@media (min-width: 768px) {
+  .g-cal__day {
+    min-height: 84px;
+  }
+  .g-cal__lab {
+    display: block;
+  }
+}

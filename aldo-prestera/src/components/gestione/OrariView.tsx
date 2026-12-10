@@ -189,14 +189,17 @@ function TurniEditor(p: { turni: TurnoForm[]; globale: number; onChange: (t: Tur
 
 function EccezioneModal(p: {
   eccezione: Eccezione | null;
+  /** Giorno scelto sul calendario per una nuova eccezione */
+  dataIniziale?: string;
   globale: number;
+  onDelete?: () => void;
   onClose: () => void;
   onSaved: (o: Orari) => void;
 }) {
   const e = p.eccezione;
   const [etichetta, setEtichetta] = useState(e?.etichetta ?? '');
-  const [da, setDa] = useState(e?.data_da ?? '');
-  const [a, setA] = useState(e?.data_a ?? '');
+  const [da, setDa] = useState(e?.data_da ?? p.dataIniziale ?? '');
+  const [a, setA] = useState(e?.data_a ?? p.dataIniziale ?? '');
   const [chiuso, setChiuso] = useState(e ? e.turni.length === 0 : false);
   const [turni, setTurni] = useState<TurnoForm[]>(e ? e.turni.map(toForm) : [{ ...NUOVO_TURNO }]);
   const [error, setError] = useState('');
@@ -223,8 +226,7 @@ function EccezioneModal(p: {
 
   return (
     <Modal title={e ? 'Modifica eccezione' : 'Nuova eccezione'} onClose={p.onClose}>
-      <p class="g-modal__hint">Per queste date valgono solo gli orari che indichi qui: sostituiscono quelli della settimana.</p>
-      <label class="g-label" for="ecc-nome">
+            <label class="g-label" for="ecc-nome">
         Nome
       </label>
       <input id="ecc-nome" class="g-input" type="text" maxLength={100} placeholder="Es. Capodanno, Promozione di giugno" value={etichetta} onInput={(ev) => setEtichetta((ev.currentTarget as HTMLInputElement).value)} />
@@ -267,6 +269,11 @@ function EccezioneModal(p: {
         <button class="g-btn g-btn--ghost" onClick={p.onClose}>
           Indietro
         </button>
+        {p.onDelete && (
+          <button class="g-btn g-btn--danger" onClick={p.onDelete}>
+            Elimina
+          </button>
+        )}
         <button class="g-btn g-btn--primary" disabled={busy} onClick={save}>
           {busy ? 'Salvo…' : 'Salva'}
         </button>
@@ -364,6 +371,82 @@ function GiornoModal(p: { giorno: { n: number; nome: string }; data: Orari; glob
   );
 }
 
+/* ---------- Calendario delle eccezioni ---------- */
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const DOW = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
+const MESI_AVANTI = 24;
+
+/** Un mese alla volta: si tocca un giorno per impostarne le eccezioni (o aprire quella che lo copre) */
+function Calendario(p: { eccezioni: Eccezione[]; onPick: (ymd: string, e: Eccezione | null) => void }) {
+  const today = oggi();
+  const [ty, tm] = today.split('-').map(Number) as [number, number];
+  const [view, setView] = useState({ y: ty, m: tm });
+  const sfasamento = (new Date(Date.UTC(view.y, view.m - 1, 1)).getUTCDay() + 6) % 7; // la settimana parte da lunedì
+  const giorni = new Date(Date.UTC(view.y, view.m, 0)).getUTCDate();
+  const mesiDa = (view.y - ty) * 12 + (view.m - tm);
+  const vai = (d: number) => {
+    const t = new Date(Date.UTC(view.y, view.m - 1 + d, 1));
+    setView({ y: t.getUTCFullYear(), m: t.getUTCMonth() + 1 });
+  };
+  const titolo = new Intl.DateTimeFormat('it-IT', { timeZone: 'UTC', month: 'long', year: 'numeric' }).format(new Date(Date.UTC(view.y, view.m - 1, 1)));
+
+  return (
+    <div class="g-cal">
+      <div class="g-cal__head">
+        <button type="button" class="g-btn g-btn--ghost g-cal__nav" aria-label="Mese precedente" disabled={mesiDa <= 0} onClick={() => vai(-1)}>
+          ‹
+        </button>
+        <h3 class="g-cal__title">{titolo}</h3>
+        <button type="button" class="g-btn g-btn--ghost g-cal__nav" aria-label="Mese successivo" disabled={mesiDa >= MESI_AVANTI} onClick={() => vai(1)}>
+          ›
+        </button>
+      </div>
+      <div class="g-cal__grid">
+        {DOW.map((d) => (
+          <span class="g-cal__dow" key={d}>
+            {d}
+          </span>
+        ))}
+        {Array.from({ length: sfasamento }, (_, i) => (
+          <span key={`v${i}`} />
+        ))}
+        {Array.from({ length: giorni }, (_, i) => {
+          const d = i + 1;
+          const ymd = `${view.y}-${pad(view.m)}-${pad(d)}`;
+          const e = p.eccezioni.find((x) => x.data_da <= ymd && ymd <= x.data_a) ?? null;
+          const passato = ymd < today;
+          const stato = e ? (e.turni.length === 0 ? ' is-closed' : ' is-special') : '';
+          return (
+            <button
+              type="button"
+              key={ymd}
+              class={`g-cal__day${stato}${ymd === today ? ' is-today' : ''}`}
+              disabled={passato}
+              aria-label={`${d} ${titolo.split(' ')[0]}${e ? `: ${e.etichetta}, ${e.turni.length === 0 ? 'chiuso' : 'orari speciali'}` : ''}`}
+              onClick={() => p.onPick(ymd, e)}
+            >
+              <span class="g-cal__n">{d}</span>
+              {e && <span class="g-cal__lab">{e.etichetta}</span>}
+            </button>
+          );
+        })}
+      </div>
+      <ul class="g-cal__legend" aria-label="Legenda">
+        <li>
+          <i class="g-cal__dot g-cal__dot--special" /> Orari speciali
+        </li>
+        <li>
+          <i class="g-cal__dot g-cal__dot--closed" /> Chiuso
+        </li>
+        <li>
+          <i class="g-cal__dot g-cal__dot--today" /> Oggi
+        </li>
+      </ul>
+    </div>
+  );
+}
+
 /* ---------- Sezione ---------- */
 
 const settimanaForm = (o: Orari): Record<number, TurnoForm[]> => {
@@ -378,7 +461,7 @@ export default function OrariView({ say }: { say: (text: string, opts?: { error?
   const [imp, setImp] = useState({ intervallo: '', anticipo: '', giorni: '' });
   const [editingDay, setEditingDay] = useState<{ n: number; nome: string } | null>(null);
   const [busy, setBusy] = useState('');
-  const [editing, setEditing] = useState<Eccezione | 'nuova' | null>(null);
+  const [editing, setEditing] = useState<Eccezione | { data: string } | null>(null);
   const [deleting, setDeleting] = useState<Eccezione | null>(null);
   const [sub, setSub] = useState<'generali' | 'settimana' | 'eccezioni'>('generali');
 
@@ -542,43 +625,13 @@ export default function OrariView({ say }: { say: (text: string, opts?: { error?
       {sub === 'eccezioni' && (
         <section class="g-orari__sec g-orari__sec--stretta" aria-labelledby="ora-ecc">
           <h2 id="ora-ecc">Eccezioni</h2>
-          {data.eccezioni.length === 0 && <p class="g-empty">Nessuna eccezione in programma.</p>}
-          {data.eccezioni.map((e) => (
-            <article class="g-card g-ecc" key={e.id} aria-label={e.etichetta}>
-              <header class="g-card__head">
-                <span class="g-card__time g-ecc__nome">{e.etichetta}</span>
-                <span class="g-tag g-tag--consegna">{periodo(e)}</span>
-              </header>
-              {e.turni.length === 0 ? (
-                <p class="g-card__reason">Chiuso: nessuna prenotazione</p>
-              ) : (
-                <ul class="g-ecc__turni">
-                  {e.turni.map((t, i) => (
-                    <li key={i}>
-                      <strong>{t.nome}</strong> {orario(t)}
-                      {t.intervallo_minuti ? ` · ogni ${t.intervallo_minuti} min` : ''}
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <div class="g-card__actions">
-                <button class="g-btn g-btn--ghost" onClick={() => setEditing(e)}>
-                  Modifica
-                </button>
-                <button class="g-btn g-btn--danger" onClick={() => setDeleting(e)}>
-                  Elimina
-                </button>
-              </div>
-            </article>
-          ))}
-          <button class="g-btn g-btn--primary g-orari__new" onClick={() => setEditing('nuova')}>
-            + Nuova eccezione
-          </button>
+          <Calendario eccezioni={data.eccezioni} onPick={(ymd, e) => setEditing(e ?? { data: ymd })} />
           <Regole>
-            <li>Una data o un periodo (dal… al, compreso) con orari propri: festivi, ponti, promozioni.</li>
+            <li>Tocca un giorno del calendario per dargli orari propri (festivi, ponti, promozioni) o per chiuderlo.</li>
+            <li>Per un periodo scegli il primo giorno e poi indica l’ultimo in «Al» (compreso).</li>
             <li>In quelle date valgono solo i turni dell’eccezione: sostituiscono quelli della settimana.</li>
             <li>«Chiuso» significa nessuna prenotazione in quelle date.</li>
-            <li>Due eccezioni non possono sovrapporsi. Quando finiscono scompaiono da qui.</li>
+            <li>Tocca un giorno già colorato per modificare o eliminare la sua eccezione. Due eccezioni non possono sovrapporsi.</li>
           </Regole>
         </section>
       )}
@@ -598,8 +651,14 @@ export default function OrariView({ say }: { say: (text: string, opts?: { error?
       )}
       {editing && (
         <EccezioneModal
-          eccezione={editing === 'nuova' ? null : editing}
+          eccezione={'id' in editing ? editing : null}
+          dataIniziale={'id' in editing ? undefined : editing.data}
           globale={globale}
+          onDelete={'id' in editing ? () => {
+            const e = editing;
+            setEditing(null);
+            setDeleting(e);
+          } : undefined}
           onClose={() => setEditing(null)}
           onSaved={(o) => {
             setEditing(null);
