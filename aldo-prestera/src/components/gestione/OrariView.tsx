@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import { festivoItaliano } from '../../lib/festivi';
 import { api } from './api';
 import { Modal } from './Modal';
 
@@ -197,7 +198,8 @@ function EccezioneModal(p: {
   onSaved: (o: Orari) => void;
 }) {
   const e = p.eccezione;
-  const [etichetta, setEtichetta] = useState(e?.etichetta ?? '');
+  // Su un festivo il nome si propone da solo (si può cambiare)
+  const [etichetta, setEtichetta] = useState(e?.etichetta ?? (p.dataIniziale ? (festivoItaliano(p.dataIniziale) ?? '') : ''));
   const [da, setDa] = useState(e?.data_da ?? p.dataIniziale ?? '');
   const [a, setA] = useState(e?.data_a ?? p.dataIniziale ?? '');
   const [chiuso, setChiuso] = useState(e ? e.turni.length === 0 : false);
@@ -416,18 +418,19 @@ function Calendario(p: { eccezioni: Eccezione[]; onPick: (ymd: string, e: Eccezi
           const ymd = `${view.y}-${pad(view.m)}-${pad(d)}`;
           const e = p.eccezioni.find((x) => x.data_da <= ymd && ymd <= x.data_a) ?? null;
           const passato = ymd < today;
-          const stato = e ? (e.turni.length === 0 ? ' is-closed' : ' is-special') : '';
+          const festivo = festivoItaliano(ymd);
+          const stato = e ? (e.turni.length === 0 ? ' is-closed' : ' is-special') : festivo ? ' is-festivo' : '';
           return (
             <button
               type="button"
               key={ymd}
               class={`g-cal__day${stato}${ymd === today ? ' is-today' : ''}`}
               disabled={passato}
-              aria-label={`${d} ${titolo.split(' ')[0]}${e ? `: ${e.etichetta}, ${e.turni.length === 0 ? 'chiuso' : 'orari speciali'}` : ''}`}
+              aria-label={`${d} ${titolo.split(' ')[0]}${festivo ? `, festivo: ${festivo}` : ''}${e ? `: ${e.etichetta}, ${e.turni.length === 0 ? 'chiuso' : 'orari speciali'}` : ''}`}
               onClick={() => p.onPick(ymd, e)}
             >
               <span class="g-cal__n">{d}</span>
-              {e && <span class="g-cal__lab">{e.etichetta}</span>}
+              {(e || festivo) && <span class="g-cal__lab">{e ? e.etichetta : festivo}</span>}
             </button>
           );
         })}
@@ -438,6 +441,9 @@ function Calendario(p: { eccezioni: Eccezione[]; onPick: (ymd: string, e: Eccezi
         </li>
         <li>
           <i class="g-cal__dot g-cal__dot--closed" /> Chiuso
+        </li>
+        <li>
+          <i class="g-cal__dot g-cal__dot--festivo" /> Festivo
         </li>
         <li>
           <i class="g-cal__dot g-cal__dot--today" /> Oggi

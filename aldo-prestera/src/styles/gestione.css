@@ -1225,6 +1225,11 @@ h2 {
   border-color: var(--ink);
   color: var(--on-dark);
 }
+.g-cal__day.is-festivo {
+  background: #fbf3d4; /* lo stesso giallo delle note nelle schede */
+  border-color: #d9b84a;
+  color: #7a5d10;
+}
 .g-cal__legend {
   display: flex;
   flex-wrap: wrap;
@@ -1251,6 +1256,10 @@ h2 {
 .g-cal__dot--closed {
   background: var(--ink);
   border-color: var(--ink);
+}
+.g-cal__dot--festivo {
+  background: #fbf3d4;
+  border-color: #d9b84a;
 }
 .g-cal__dot--today {
   border: 2px solid var(--ink);
