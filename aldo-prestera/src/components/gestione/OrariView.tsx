@@ -170,15 +170,15 @@ function TurniEditor(p: { turni: TurnoForm[]; globale: number; onChange: (t: Tur
                   onInput={(e) => set(i, 'intervallo', (e.currentTarget as HTMLInputElement).value)}
                 />
               </div>
-              <button type="button" class="g-btn g-btn--ghost g-turno__del" aria-label={`Rimuovi il turno ${t.nome}`} onClick={() => p.onChange(p.turni.filter((_, j) => j !== i))}>
-                <span aria-hidden="true">×</span> Rimuovi
+              <button type="button" class="g-btn g-btn--danger g-turno__del" aria-label={`Rimuovi il turno ${t.nome}`} onClick={() => p.onChange(p.turni.filter((_, j) => j !== i))}>
+                Rimuovi
               </button>
             </div>
             {prev && <p class="g-turno__prev">{prev}</p>}
           </div>
         );
       })}
-      <button type="button" class="g-btn g-btn--ghost g-turni__add" onClick={() => p.onChange([...p.turni, { ...NUOVO_TURNO }])}>
+      <button type="button" class="g-btn g-btn--primary g-turni__add" onClick={() => p.onChange([...p.turni, { ...NUOVO_TURNO }])}>
         + Aggiungi turno
       </button>
     </div>
