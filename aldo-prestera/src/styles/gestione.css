@@ -890,17 +890,10 @@ h2 {
 .g-orari {
   display: flex;
   flex-direction: column;
-  gap: 28px;
-  padding: 18px 12px 96px;
+  gap: 18px;
+  padding: 16px 12px 96px;
   max-width: 880px;
   margin: 0 auto;
-}
-.g-orari__sec h2 {
-  font-size: 30px;
-  margin-bottom: 4px;
-}
-.g-orari__sec > .g-btn {
-  margin-top: 14px;
 }
 .g-orari__avviso {
   border: 1px solid var(--red);
@@ -917,19 +910,94 @@ h2 {
   margin: 6px 0 0;
   padding-left: 18px;
 }
-.g-orari__imp {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0 14px;
+/* Tre schede dentro Orari: sempre visibili (le .g-tabs sparirebbero da 768 px) */
+.g-subtabs {
+  display: flex;
+  gap: 8px;
 }
+.g-subtabs button {
+  flex: 1;
+  min-height: 46px;
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-radius: 40px;
+  border: 1px solid var(--border-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+.g-subtabs button.is-active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--on-dark);
+}
+.g-subtabs .g-badge {
+  background: var(--segment);
+  color: var(--text);
+}
+.g-orari__sec {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: g-fade 0.25s ease-out;
+}
+.g-orari__sec h2 {
+  font-size: 32px;
+}
+/* Regole della scheda, prima dei campi */
+.g-rules {
+  background: var(--segment);
+  border-left: 4px solid var(--ink);
+  padding: 12px 16px 12px 16px;
+  font-size: 14px;
+  color: var(--muted-2);
+}
+.g-rules h3 {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.g-rules ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.g-rules li + li {
+  margin-top: 4px;
+}
+.g-hint {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--muted-2);
+}
+.g-orari__form {
+  gap: 4px;
+}
+.g-orari__form > .g-btn {
+  align-self: flex-start;
+  margin-top: 12px;
+}
+.g-orari__new {
+  align-self: flex-start;
+}
+/* Settimana: un riquadro per giorno, turni in riga con un filo di separazione */
 .g-giorno {
-  border: 0;
-  border-top: 1px solid var(--border);
-  padding: 4px 0 12px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0 14px 14px;
   margin: 0;
 }
 .g-giorno legend {
-  padding: 8px 0 0;
+  padding: 0 8px;
   font-family: var(--serif);
   font-style: italic;
   font-size: 24px;
@@ -937,7 +1005,7 @@ h2 {
 .g-turni {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 .g-turni__vuoto {
   margin: 0;
@@ -947,10 +1015,8 @@ h2 {
   min-height: 44px;
 }
 .g-turno {
-  background: var(--white);
-  border: 1px solid var(--border);
-  padding: 4px 12px 12px;
-  border-radius: 6px;
+  padding: 0 0 12px;
+  border-bottom: 1px dashed var(--border-2);
 }
 .g-turno__grid {
   display: grid;
@@ -971,6 +1037,21 @@ h2 {
   font-size: 13px;
   color: var(--muted-2);
 }
+/* Barra di salvataggio della settimana, sempre raggiungibile */
+.g-savebar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--paper);
+  border-top: 1px solid var(--border-2);
+  font-size: 14px;
+  color: var(--muted-2);
+  z-index: 10;
+}
 .g-ecc__nome {
   font-size: 24px;
 }
@@ -987,14 +1068,18 @@ h2 {
 .g-ecc__chiuso {
   margin: 14px 0 6px;
 }
+/* Turni dentro la finestra delle eccezioni: riquadro proprio */
+.g-modal .g-turno {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 12px 12px;
+}
 @media (min-width: 768px) {
   .g-orari {
     padding: 24px 16px 96px;
   }
-  .g-orari__imp {
-    grid-template-columns: repeat(3, 1fr);
-  }
-  /* Una riga sola nella settimana standard; nel modulo delle eccezioni (finestra stretta) il turno resta su due colonne */
+  /* Una riga sola per turno nella settimana; nel modulo delle eccezioni (finestra stretta) resta su due colonne */
   .g-giorno .g-turno__grid {
     grid-template-columns: 2fr 1fr 1fr 1.2fr auto;
   }
