@@ -1126,10 +1126,18 @@ body:has(.o-confirm) {
 .o-confirm__meta {
   display: flex;
   justify-content: space-between;
+  gap: 16px;
   font-size: 12px;
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--on-dark-muted-3);
+}
+/* La prima voce resta intera; la seconda (es. data e ora) va a capo allineata a destra */
+.o-confirm__meta span:first-child {
+  white-space: nowrap;
+}
+.o-confirm__meta span:last-child {
+  text-align: right;
 }
 .o-qline {
   display: flex;

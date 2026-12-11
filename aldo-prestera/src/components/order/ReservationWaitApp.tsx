@@ -118,13 +118,13 @@ export default function ReservationWaitApp({ code, logo, phone, phoneHref }: Pro
       <div class="o-confirm__body">
         {logoEl}
         {view.icon ? (
-          <div class="o-confirm__check" aria-hidden="true" key={res.stato}>
+          <div class="o-confirm__check" aria-hidden="true" key={`icona-${res.stato}`}>
             {view.icon}
           </div>
         ) : (
           <div class="o-wait__ring" aria-hidden="true" />
         )}
-        <div class="o-wait__status" aria-live="polite" key={res.stato}>
+        <div class="o-wait__status" aria-live="polite" key={`testo-${res.stato}`}>
           <h1 class={res.stato === 'richiesta' ? 'o-wait__title' : undefined}>{view.title}</h1>
           <p>{view.text}</p>
           {offline && <p class="o-wait__offline">Connessione assente: riproviamo ad aggiornare.</p>}
