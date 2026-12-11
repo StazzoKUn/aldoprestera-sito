@@ -135,7 +135,13 @@ function TurniEditor(p: { turni: TurnoForm[]; globale: number; onChange: (t: Tur
         const id = `${p.idPrefix}-${i}`;
         const prev = anteprima(t, p.globale);
         return (
-          <div class="g-turno" key={i}>
+          <section class="g-turno" key={i} aria-label={`Turno ${i + 1}${t.nome ? `: ${t.nome}` : ''}`}>
+            <header class="g-turno__head">
+              <h4 class="g-turno__tit">Turno {i + 1}</h4>
+              <button type="button" class="g-btn g-btn--danger g-turno__del" aria-label={`Rimuovi il turno ${t.nome}`} onClick={() => p.onChange(p.turni.filter((_, j) => j !== i))}>
+                Rimuovi
+              </button>
+            </header>
             <div class="g-turno__grid">
               <div class="g-turno__f g-turno__f--nome">
                 <label class="g-label" for={`${id}-n`}>
@@ -171,12 +177,9 @@ function TurniEditor(p: { turni: TurnoForm[]; globale: number; onChange: (t: Tur
                   onInput={(e) => set(i, 'intervallo', (e.currentTarget as HTMLInputElement).value)}
                 />
               </div>
-              <button type="button" class="g-btn g-btn--danger g-turno__del" aria-label={`Rimuovi il turno ${t.nome}`} onClick={() => p.onChange(p.turni.filter((_, j) => j !== i))}>
-                Rimuovi
-              </button>
             </div>
             {prev && <p class="g-turno__prev">{prev}</p>}
-          </div>
+          </section>
         );
       })}
       <button type="button" class="g-btn g-btn--primary g-turni__add" onClick={() => p.onChange([...p.turni, { ...NUOVO_TURNO }])}>
