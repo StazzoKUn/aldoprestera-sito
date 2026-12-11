@@ -40,41 +40,41 @@ const p = (categoria: Categoria, nome: string, prezzo: number, descrizione: stri
 
 const BASE: ProdottoMenu[] = [
   // --- Pizze Classiche (25) — listino del PDF di Aldo del 2026-12-09.
-  // Nessuna pizza ha gli ingredienti (il PDF non li riporta): si aggiungono quando arrivano.
-  p("Pizze Classiche", "Margherita", 4),
-  p("Pizze Classiche", "Marinara", 5),
-  p("Pizze Classiche", "Diavola", 7.5),
-  p("Pizze Classiche", "Capricciosa", 8),
-  p("Pizze Classiche", "Filetto", 7),
-  p("Pizze Classiche", "Calzone classico", 7.5),
-  p("Pizze Classiche", "Bufala", 7.5),
-  p("Pizze Classiche", "Carrettiera", 7.5),
-  p("Pizze Classiche", "Primavera", 8),
-  p("Pizze Classiche", "4 Formaggi", 7.5),
-  p("Pizze Classiche", "Mimosa", 7.5),
-  p("Pizze Classiche", "Kebab", 7.5),
-  p("Pizze Classiche", "Wurstel e Patatine", 7.5),
-  p("Pizze Classiche", "Ortolana", 7.5),
-  p("Pizze Classiche", "Calzone scarola", 7.5),
-  p("Pizze Classiche", "Crocchè", 7.5),
-  p("Pizze Classiche", "Nerano", 8),
-  p("Pizze Classiche", "Zucca Modomia", 8.5),
-  p("Pizze Classiche", "Siciliana", 7),
-  p("Pizze Classiche", "Margherita bianca", 5),
-  p("Pizze Classiche", "Provola e pepe", 5),
-  p("Pizze Classiche", "Olio e pomodoro", 4),
-  p("Pizze Classiche", "Parmigiana", 7.5),
-  p("Pizze Classiche", "Fritta classica", 7.5),
-  p("Pizze Classiche", "Scarpariello", 7.5),
+  // Ingredienti dalla foto del menù e dal PDF di Aldo (2026-12-10/11).  Cosacca (in foto, non nel DB) non aggiunta per scelta.
+  p("Pizze Classiche", "Margherita", 4, "pomodoro, mozzarella e basilico"),
+  p("Pizze Classiche", "Marinara", 5, "pomodoro, origano e aglio"),
+  p("Pizze Classiche", "Diavola", 7.5, "pomodoro, mozzarella e salame piccante"),
+  p("Pizze Classiche", "Capricciosa", 8, "pomodoro, mozzarella, cotto, funghi, carciofi e olive"),
+  p("Pizze Classiche", "Filetto", 7, "pomodorino fresco e mozzarella"),
+  p("Pizze Classiche", "Calzone classico", 7.5, "ricotta, prosciutto cotto, mozzarella e pepe"),
+  p("Pizze Classiche", "Bufala", 7.5, "pomodoro, bufala, olio e basilico"),
+  p("Pizze Classiche", "Carrettiera", 7.5, "friarielli, provola e salsiccia"),
+  p("Pizze Classiche", "Primavera", 8, "mozzarella, pomodorini freschi, rucola, prosciutto crudo e scaglie di parmigiano"),
+  p("Pizze Classiche", "4 Formaggi", 7.5, "gorgonzola, emmental, provola e mozzarella"),
+  p("Pizze Classiche", "Mimosa", 7.5, "panna, prosciutto e mais"),
+  p("Pizze Classiche", "Kebab", 7.5, "kebab di pollo, provola e patatine"),
+  p("Pizze Classiche", "Wurstel e Patatine", 7.5, "wurstel e patatine, mozzarella"),
+  p("Pizze Classiche", "Ortolana", 7.5, "mozzarella e verdure di stagione"),
+  p("Pizze Classiche", "Calzone scarola", 7.5, "scarola, olive, provola e acciughe"),
+  p("Pizze Classiche", "Crocchè", 7.5, "panna, prosciutto cotto, mozzarella e crocchè"),
+  p("Pizze Classiche", "Nerano", 8, "crema di zucchine, pancetta, provola e formaggio"),
+  p("Pizze Classiche", "Zucca a modo mio", 8.5, "zucca, porchetta, provola e formaggio"),
+  p("Pizze Classiche", "Siciliana", 7, "pomodoro, mozzarella e melanzane"),
+  p("Pizze Classiche", "Margherita bianca", 5, "mozzarella, olio e basilico"),
+  p("Pizze Classiche", "Provola e pepe", 5, "pomodoro, provola, pepe, basilico e olio"),
+  p("Pizze Classiche", "Olio e pomodoro", 4, "olio e pomodoro"),
+  p("Pizze Classiche", "Parmigiana", 7.5, "parmigiana di melanzane, salsiccia, provola, basilico e olio"),
+  p("Pizze Classiche", "Fritta classica", 7.5, "pizza fritta ripiena con ricotta, cicoli, provola, pomodoro e pepe"),
+  p("Pizze Classiche", "Scarpariello", 7.5, "sugo allo scarpariello, parmigiano romano, olio e basilico"),
 
   // --- Pizze Speciali (3)
-  p("Pizze Speciali", "Ariccia", 8),
-  p("Pizze Speciali", "Pistacchio e mortadella", 8.5),
-  p("Pizze Speciali", "Genovese", 9),
+  p("Pizze Speciali", "Ariccia", 8, "patate al forno, porchetta, fonduta di formaggio e provola"),
+  p("Pizze Speciali", "Pistacchio e mortadella", 8.5, "provola, crema di pistacchio, mortadella e granella di pistacchio"),
+  p("Pizze Speciali", "Genovese", 9, "genovese napoletana con provola e pecorino"),
 
   // --- Pizze al Metro (4)
-  p("Pizze al Metro", "Margherita al Metro", 13),
-  p("Pizze al Metro", "Marinara al Metro", 10),
+  p("Pizze al Metro", "Margherita al Metro", 13, "pomodoro, mozzarella e basilico"),
+  p("Pizze al Metro", "Marinara al Metro", 10, "pomodoro, origano e aglio"),
   p("Pizze al Metro", "Metà Margherita al Metro", 14, "metà margherita e metà un gusto a scelta"),
   p("Pizze al Metro", "Mista al Metro", 16, "due o tre gusti a scelta"),
 
@@ -114,7 +114,7 @@ const BASE: ProdottoMenu[] = [
   p("Fritti", "Frittatina classica piccola", 1.5),
 
   // --- Dolci (1)
-  p("Dolci", "Pizza alla Nutella", 5),
+  p("Dolci", "Pizza alla Nutella", 5, "Nutella"),
 
   // --- Bevande (6) — listino del 2026-12-09 (bibite e acqua)
   p("Bevande", "Fanta", 2),
