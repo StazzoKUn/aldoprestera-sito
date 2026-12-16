@@ -18,10 +18,12 @@ Questa sezione è per l'aggiornamento; le sezioni numerate più sotto servono pe
 
 ### Prima di iniziare
 
-- [ ] **Email (SMTP)**: nelle variabili del sito devono esserci `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `ORDER_FROM`, `ORDER_TO`. All'ultima annotazione (2026-11-11) mancavano. Senza, i clienti non ricevono né conferme d'ordine né di prenotazione.
-- [ ] **Orario tranquillo**, a pizzeria chiusa: l'API si riavvia.
-- [ ] **Backup del database**: phpMyAdmin → `aldop` → Esporta (tutto il DB).
-- [ ] **Copia delle cartelle** `/ordini-api-app` e `/sito-app` (per tornare indietro).
+- [x] **Email (SMTP)**: variabili del sito impostate (confermato il 2026-12-16).
+- [ ] **Orario tranquillo**: aggiorna quando nessuno sta ordinando, perché le app si riavviano e per qualche minuto il sito non risponde. La mattina, prima delle 12:00, va bene.
+- [x] **Backup del database** (phpMyAdmin → `aldop` → Esporta) in `backup/<data>/db/`.
+- [x] **Copia delle cartelle** `/ordini-api-app` e `/sito-app` in `backup/<data>/plesk/`.
+
+`backup/` e `deploy/` stanno nella radice della repo e **non** vanno su git (il dump contiene dati dei clienti).
 
 ### 1. Pacchetti (sul PC di sviluppo)
 
@@ -31,7 +33,7 @@ npm run build
 python scripts/pack-plesk.py
 ```
 
-In `aldo-prestera/deploy/`: `ordini-api.zip` e `aldo-prestera-sito.zip`.
+In `deploy/<data>/` (radice della repo): `ordini-api.zip` e `aldo-prestera-sito.zip`.
 
 ### 2. Prima l'API (`/ordini-api-app`)
 
@@ -42,7 +44,7 @@ Va aggiornata **prima del sito**: il sito nuovo ha bisogno delle route nuove, qu
 3. Da «Run script», uno alla volta (nel campo **non** si scrive `npm`, lo aggiunge Plesk):
    - `run prisma:generate`
    - `run build`
-   - `run db:deploy` — applica le migration mancanti. Sono attese `20261125111052_prenotazioni`, `20261210100000_orari_prenotazioni`, `20261216100013_sconti_prodotto`. Aggiungono solo tabelle e colonne.
+   - `run db:deploy` — applica le migration mancanti. Dal dump del 2026-12-16 risultano già applicate fino a `20261210100000_orari_prenotazioni`: è attesa solo `20261216100013_sconti_prodotto`, che aggiunge solo colonne.
 4. **Restart App**, poi apri `https://api.aldoprestera.it/health`.
 
 ### 3. Menù
@@ -85,7 +87,7 @@ npm run build
 python scripts/pack-plesk.py
 ```
 
-Crea in `aldo-prestera/deploy/`:
+Crea in `deploy/<data>/` (radice della repo):
 - `aldo-prestera-sito.zip` (`dist/` + `package.json` + lockfile)
 - `ordini-api.zip` (sorgenti, `prisma/`, `scripts/`, `package.json` + lockfile)
 

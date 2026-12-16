@@ -133,6 +133,10 @@ Richiesta di Aldo: mettere in sconto i prodotti. Decisioni del 2026-12-16:
 
 **Aperto (da chiedere ad Aldo)**: serve anche "2x1" o "pizza + bibita"? (cambierebbe il modello).
 
+## Deploy su Plesk
+
+Procedura in `aldo-prestera/docs/DEPLOY-plesk.md`. **I pacchetti li genera Claude**, senza chiedere all'utente di farlo: `npm run build` nel sito e `python scripts/pack-plesk.py`, che li mette in `deploy/<data>/`. I backup (dump del DB e copie delle app di Plesk) vanno in `backup/<data>/db/` e `backup/<data>/plesk/`. `deploy/` e `backup/` non vanno su git.
+
 ## Lavorare su due PC
 
 - All'inizio di ogni sessione: `git pull`. Alla fine: commit e `git push` (solo se l'utente lo chiede).

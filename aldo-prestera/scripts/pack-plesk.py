@@ -1,13 +1,13 @@
-# Crea i due pacchetti per Plesk in aldo-prestera/deploy/:
+# Crea i due pacchetti per Plesk in deploy/<data di oggi>/ (nella radice della repo):
 #   aldo-prestera-sito.zip  -> app Node del sito (dist + package.json), da estrarre nella cartella dell'app sito
 #   ordini-api.zip          -> app Node dell'API (sorgenti + prisma), da estrarre nella cartella dell'app API
 # Prima esegui `npm run build` nel sito. Nessun .env, nessun node_modules: si installano sul server.
-import os, zipfile
+import datetime, os, zipfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 SITO = os.path.join(ROOT, 'aldo-prestera')
 API = os.path.join(ROOT, 'ordini-api')
-OUT = os.path.join(SITO, 'deploy')
+OUT = os.path.join(ROOT, 'deploy', datetime.date.today().isoformat())
 SKIP = {'node_modules', 'generated', '.env', 'dist-old'}
 
 def pack(nome, base, voci):
