@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { eur } from '../../lib/format';
 import { api } from './api';
 import { Modal } from './Modal';
@@ -45,8 +45,6 @@ const ordineCategoria = (sku: string) => {
   const i = CATEGORIE.findIndex(([p]) => p === prefisso);
   return (i < 0 ? CATEGORIE.length : i) * 2 + (secondo === 'SG' ? 1 : 0);
 };
-
-const idCategoria = (nome: string) => `sc-${nome.toLowerCase().replace(/[^a-z]+/g, '-')}`;
 
 /** La stessa pizza senza glutine: "CLA-MARGHERITA" → "CLA-SG-MARGHERITA-SENZA-GLUTINE" */
 const gemella = (p: Prodotto, tutti: Prodotto[]) => {
@@ -196,8 +194,8 @@ export default function ScontiView({ say }: { say: (text: string, opts?: { error
   const [scelti, setScelti] = useState<string[]>([]);
   const [aperta, setAperta] = useState(false);
   const [busy, setBusy] = useState(false);
-  const riga = useRef<HTMLDivElement>(null);
-  const scorri = (verso: 1 | -1) => riga.current?.scrollBy({ left: verso * riga.current.clientWidth * 0.8, behavior: 'smooth' });
+  /** Categoria aperta (elenco a lato) */
+  const [scelta, setScelta] = useState('');
 
   const load = async () => {
     const res = await api('/api/gestione/sconti');
@@ -230,6 +228,9 @@ export default function ScontiView({ say }: { say: (text: string, opts?: { error
     .filter((p) => (!soloScontati || p.sconto_tipo) && (!testo || `${p.nome} ${categoria(p.sku)}`.toLowerCase().includes(testo)))
     .sort((a, b) => ordineCategoria(a.sku) - ordineCategoria(b.sku));
   const gruppi = [...new Set(visibili.map((p) => categoria(p.sku)))].map((nome) => ({ nome, voci: visibili.filter((p) => categoria(p.sku) === nome) }));
+  // Una categoria per volta; cercando un testo si vedono invece tutti i risultati
+  const corrente = gruppi.find((g) => g.nome === scelta) ?? gruppi[0];
+  const mostrati = testo ? gruppi : corrente ? [corrente] : [];
   const selezionati = prodotti.filter((p) => scelti.includes(p.id));
   const quantiScontati = prodotti.filter((p) => p.sconto_tipo).length;
 
@@ -269,38 +270,52 @@ export default function ScontiView({ say }: { say: (text: string, opts?: { error
           </button>
         </div>
         </div>
-        {gruppi.length > 1 && (
-          <nav class="g-sconti__salta" aria-label="Vai alla categoria">
-            <button type="button" class="g-sconti__freccia" aria-label="Categorie precedenti" onClick={() => scorri(-1)}>
-              ‹
-            </button>
-            <div class="g-sconti__riga-cat" ref={riga}>
-            {gruppi.map((g) => (
-              <button type="button" key={g.nome} onClick={() => document.getElementById(idCategoria(g.nome))?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
-                {g.nome} <small>{g.voci.length}</small>
-              </button>
-            ))}
+        <div class={`g-sconti__corpo${testo || gruppi.length === 0 ? ' is-intero' : ''}`}>
+        {!testo && corrente && (
+          <>
+            <nav class="g-sconti__lato" aria-label="Categorie">
+              {gruppi.map((g) => {
+                const scontati = g.voci.filter((v) => v.sconto_tipo).length;
+                const quantiScelti = g.voci.filter((v) => scelti.includes(v.id)).length;
+                return (
+                  <button type="button" key={g.nome} class={g === corrente ? 'is-active' : ''} aria-current={g === corrente ? 'true' : undefined} onClick={() => setScelta(g.nome)}>
+                    <span>{g.nome}</span>
+                    <small>
+                      {quantiScelti > 0 && <b>{quantiScelti} ✓</b>}
+                      {scontati > 0 && <i>{scontati} in sconto</i>}
+                      {g.voci.length}
+                    </small>
+                  </button>
+                );
+              })}
+            </nav>
+            <div class="g-sconti__tendina">
+              <label class="g-label" for="sc-cat">
+                Categoria
+              </label>
+              <select id="sc-cat" class="g-input" value={corrente.nome} onChange={(e) => setScelta((e.currentTarget as HTMLSelectElement).value)}>
+                {gruppi.map((g) => (
+                  <option key={g.nome} value={g.nome}>
+                    {g.nome} ({g.voci.length})
+                  </option>
+                ))}
+              </select>
             </div>
-            <button type="button" class="g-sconti__freccia" aria-label="Categorie successive" onClick={() => scorri(1)}>
-              ›
-            </button>
-          </nav>
+          </>
         )}
-
-        {gruppi.length === 0 && <p class="g-empty">{soloScontati && !testo ? 'Nessun prodotto ha uno sconto.' : 'Nessun prodotto trovato.'}</p>}
-        {/* La griglia si adatta a quante categorie ci sono (una sola resta stretta al centro) */}
-        <div class={`g-sconti__griglia is-${Math.min(gruppi.length, 3)}`}>
-        {gruppi.map((g) => {
+        <div class="g-sconti__elenco">
+        {mostrati.map((g) => {
           const ids = g.voci.map((v) => v.id);
           const tutti = ids.every((id) => scelti.includes(id));
           return (
-            <div class="g-sconti__cat" key={g.nome} id={idCategoria(g.nome)}>
+            <div class="g-sconti__cat" key={g.nome}>
               <div class="g-sconti__head">
                 <h3>{g.nome}</h3>
                 <button type="button" class="g-link" onClick={() => toggle(ids, !tutti)}>
                   {tutti ? 'Togli selezione' : 'Seleziona tutti'}
                 </button>
               </div>
+              <div class="g-sconti__voci">
               {g.voci.map((p) => {
                 const stato = statoSconto(p);
                 return (
@@ -326,9 +341,11 @@ export default function ScontiView({ say }: { say: (text: string, opts?: { error
                   </label>
                 );
               })}
+              </div>
             </div>
           );
         })}
+        </div>
         </div>
 
         {selezionati.length > 0 && (

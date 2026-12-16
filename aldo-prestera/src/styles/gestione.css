@@ -1438,82 +1438,85 @@ h2 {
   max-width: 720px;
   margin: 0 auto;
 }
-.g-sconti__salta {
+/* Categorie a lato e prodotti della sola categoria scelta; sul telefono le categorie sono un menù a tendina */
+.g-sconti__corpo {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+  gap: 14px;
   width: 100%;
 }
-/* Categorie su una riga sola, che scorre (dito, rotella o frecce) */
-.g-sconti__riga-cat {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  gap: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.g-sconti__riga-cat button {
-  flex: none;
-  min-height: 40px;
-  padding: 0 14px;
-  border: 1px solid var(--border-2);
-  border-radius: 40px;
-  font-size: 13px;
-  white-space: nowrap;
-}
-.g-sconti__riga-cat button:hover,
-.g-sconti__freccia:hover {
-  border-color: var(--ink);
-}
-.g-sconti__riga-cat small {
-  color: var(--muted);
-}
-.g-sconti__freccia {
+.g-sconti__lato {
   display: none;
-  flex: none;
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--border-2);
-  border-radius: 50%;
-  font-size: 20px;
 }
-.g-sconti__griglia {
-  width: 100%;
-  margin: 0 auto;
+.g-sconti__elenco {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
-.g-sconti__griglia.is-1 {
-  max-width: 560px;
-}
-/* Colonne bilanciate dal browser: le categorie piccole si impilano sotto le altre, senza spezzarsi */
-.g-sconti__cat {
-  break-inside: avoid;
-  margin-bottom: 20px;
-  scroll-margin-top: 16px;
+.g-sconti__voci .g-sconti__riga {
+  margin-bottom: 6px;
 }
 @media (min-width: 768px) {
-  .g-sconti__freccia {
-    display: block;
+  .g-sconti__corpo {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
   }
-  .g-sconti__griglia.is-2,
-  .g-sconti__griglia.is-3 {
-    column-count: 2;
-    column-gap: 20px;
+  .g-sconti__corpo.is-intero {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .g-sconti__griglia.is-2 {
-    max-width: 900px;
+  .g-sconti__tendina {
+    display: none;
   }
-  .g-sconti__riga {
-    min-height: 40px;
-    padding-top: 4px;
-    padding-bottom: 4px;
-    margin-bottom: 4px;
+  .g-sconti__lato {
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 12px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .g-sconti__lato button {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 6px 12px;
+    text-align: left;
     font-size: 15px;
+    border-left: 3px solid transparent;
+    border-bottom: 1px solid var(--border);
+  }
+  .g-sconti__lato button:last-child {
+    border-bottom: 0;
+  }
+  .g-sconti__lato button.is-active {
+    border-left-color: var(--red);
+    background: #fbeceb;
+    font-weight: 600;
+  }
+  .g-sconti__lato small {
+    display: flex;
+    gap: 8px;
+    white-space: nowrap;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .g-sconti__lato i {
+    color: var(--red);
+    font-style: normal;
   }
 }
-@media (min-width: 1200px) {
-  .g-sconti__griglia.is-3 {
-    column-count: 3;
+@media (min-width: 1100px) {
+  .g-sconti__voci {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 8px;
   }
 }
 

@@ -127,7 +127,7 @@ Richiesta di Aldo: mettere in sconto i prodotti. Decisioni del 2026-12-16:
 
 **Pannello fatto**: quarta voce «Sconti» in `/gestione` (`components/gestione/ScontiView.tsx`, `GET|POST /api/gestione/sconti`): ricerca, selezione multipla, percentuale o prezzo finale con date, anteprima, spunta (già attiva) per la versione senza glutine, «Togli sconto». Provato a 375 px; non provati date future/scadute dall'interfaccia né un telefono vero.
 
-**Modifiche del 2026-12-16 dopo la prova**: pagina Sconti centrata con categorie affiancate su computer (2–3 colonne secondo quante sono) e scorciatoie di categoria; sotto 768 px le sezioni di `/gestione` sono in un menù a hamburger; in home la sezione «Vieni a cena da noi» (`components/ReserveSection.astro`) porta a `/prenota`.
+**Modifiche del 2026-12-16 dopo la prova**: pagina Sconti centrata, con le categorie a lato su computer (menù a tendina su telefono) e i prodotti della sola categoria scelta (scelta dell'utente dopo aver scartato le colonne affiancate); sotto 768 px le sezioni di `/gestione` sono in un menù a hamburger; in home la sezione «Vieni a cena da noi» (`components/ReserveSection.astro`) porta a `/prenota`.
 
 **Da fare**: prezzo barrato in `/ordina` usando `prezzo_finale`, con avviso se il prezzo cambia mentre si ordina. **Non pubblicare l'API con sconti impostati prima del sito**: il sito mostrerebbe il listino e l'ordine avrebbe il prezzo scontato. La sezione «Le nostre pizze» della home usa prezzi fissi in `src/data/menu.ts`, già diversi dal listino.
 
