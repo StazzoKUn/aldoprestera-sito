@@ -3,6 +3,8 @@
 import { Router } from "express";
 import { idParams } from "../../lib/schemas.js";
 import { gestioneStatoSchema, storicoQuery } from "./gestione.schemas.js";
+import { scontiSchema } from "../prodotti/sconto.schemas.js";
+import * as sconti from "../prodotti/sconto.service.js";
 import { prenotazioneStatoSchema, prenotazioneTavoloSchema } from "../prenotazioni/prenotazioni.schemas.js";
 import { eccezioneSchema, impostazioniSchema, settimanaSchema } from "../prenotazioni/orari.schemas.js";
 import * as orari from "../prenotazioni/orari.service.js";
@@ -73,4 +75,16 @@ gestioneRouter.put("/orari-prenotazioni/eccezioni/:id", async (req, res) => {
 gestioneRouter.delete("/orari-prenotazioni/eccezioni/:id", async (req, res) => {
   const { id } = idParams.parse(req.params);
   res.json(await orari.eliminaEccezione(id));
+});
+
+// ---- Sconti sui prodotti (calcolo in modules/prodotti/sconto.logica.ts)
+
+// Prodotti attivi con listino, sconto impostato (anche futuro o scaduto) e prezzo di oggi
+gestioneRouter.get("/prodotti", async (_req, res) => {
+  res.json(await sconti.listaProdotti());
+});
+
+// Imposta lo stesso sconto su uno o più prodotti; "sconto": null lo toglie
+gestioneRouter.put("/prodotti/sconti", async (req, res) => {
+  res.json(await sconti.impostaSconti(scontiSchema.parse(req.body)));
 });

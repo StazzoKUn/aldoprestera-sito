@@ -116,6 +116,19 @@ Fonte unica del menù: `ordini-api/prisma/seed/prodotti-aldo-prestera.ts`. Listi
 
 Per aggiornare un DB già popolato (`db:menu` serve solo a tabella vuota): `npm run db:menu-aggiorna` fa una **prova** (non scrive), `npm run db:menu-aggiorna -- --applica` applica. Identifica i prodotti per SKU, aggiorna prezzo/IVA/descrizione, crea i nuovi, **disattiva** (mai cancella) quelli usciti dal seed. Su Plesk si carica solo seed, `scripts/menu-aggiorna.ts` e `package.json` nell'app API; nel campo «Run script» NON si scrive `npm` (lo aggiunge Plesk): `run db:menu-aggiorna -- --applica`. Prima di applicare: backup della tabella `prodotto` da phpMyAdmin. Il sito rilegge il menù ogni 60 s, nessun deploy del sito.
 
+## Sconti sui prodotti (database e API fatti il 2026-12-16, sito e pannello da fare)
+
+Richiesta di Aldo: mettere in sconto i prodotti. Decisioni del 2026-12-16:
+- Sconto **sul prodotto** (nessuna tabella promozioni): `sconto_tipo` (`prezzo` = prezzo finale in euro, `percentuale`), `sconto_valore`, `sconto_dal`, `sconto_al` (giorni di Roma, compresi, facoltativi). `prezzo` resta il listino e `db:menu-aggiorna` non tocca gli sconti.
+- Il prezzo di vendita si calcola **solo** in `ordini-api/src/modules/prodotti/sconto.logica.ts`: percentuale arrotondata ai 10 centesimi per difetto; prezzo fisso non sotto il listino = ignorato.
+- API: `GET /prodotti` aggiunge `in_sconto` e `prezzo_finale`; `GET /gestione/prodotti` e `PUT /gestione/prodotti/sconti` (`{prodotto_ids, sconto: {tipo, valore, dal?, al?} | null}`, tutto o niente). Gli ordini usano il prezzo scontato di oggi e salvano il listino in `riga_ordine.prezzo_listino` (vuoto se non scontato).
+
+**Su un altro PC dopo `git pull`**: migration `20261216100013_sconti_prodotto`: `npm run prisma:generate` e `npm run db:migrate` in `ordini-api`, poi riavvia API e sito.
+
+**Da fare**: voce «Sconti» in `/gestione` (con spunta, proposta, per scontare anche la versione senza glutine); prezzo barrato in `/ordina` usando `prezzo_finale`, con avviso se il prezzo cambia mentre si ordina. **Non pubblicare l'API con sconti impostati prima del sito**: il sito mostrerebbe il listino e l'ordine avrebbe il prezzo scontato. La sezione «Le nostre pizze» della home usa prezzi fissi in `src/data/menu.ts`, già diversi dal listino.
+
+**Aperto (da chiedere ad Aldo)**: serve anche "2x1" o "pizza + bibita"? (cambierebbe il modello).
+
 ## Lavorare su due PC
 
 - All'inizio di ogni sessione: `git pull`. Alla fine: commit e `git push` (solo se l'utente lo chiede).

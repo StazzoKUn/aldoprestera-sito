@@ -4,6 +4,7 @@ import type { Prisma } from "../../generated/prisma/client.js";
 import { conflict, notFound } from "../../lib/errors.js";
 import { paginated, toSkipTake } from "../../lib/pagination.js";
 import { isPrismaError } from "../../lib/prisma-errors.js";
+import { conPrezzo } from "./sconto.logica.js";
 import type { ProdottiListQuery, ProdottoCreate, ProdottoUpdate } from "./prodotti.schemas.js";
 
 export async function listProdotti(query: ProdottiListQuery) {
@@ -21,18 +22,18 @@ export async function listProdotti(query: ProdottiListQuery) {
     prisma.prodotto.findMany({ where, orderBy: { id: "asc" }, ...toSkipTake(query) }),
     prisma.prodotto.count({ where }),
   ]);
-  return paginated(data, totale, query);
+  return paginated(data.map((x) => conPrezzo(x)), totale, query);
 }
 
 export async function getProdotto(id: bigint) {
   const prodotto = await prisma.prodotto.findUnique({ where: { id } });
   if (!prodotto) throw notFound(`Prodotto ${id} non trovato`);
-  return prodotto;
+  return conPrezzo(prodotto);
 }
 
 export async function createProdotto(data: ProdottoCreate) {
   try {
-    return await prisma.prodotto.create({ data });
+    return conPrezzo(await prisma.prodotto.create({ data }));
   } catch (err) {
     if (isPrismaError(err, "P2002")) throw conflict(`Esiste già un prodotto con SKU ${data.sku}`);
     throw err;
@@ -41,7 +42,7 @@ export async function createProdotto(data: ProdottoCreate) {
 
 export async function updateProdotto(id: bigint, data: ProdottoUpdate) {
   try {
-    return await prisma.prodotto.update({ where: { id }, data });
+    return conPrezzo(await prisma.prodotto.update({ where: { id }, data }));
   } catch (err) {
     if (isPrismaError(err, "P2025")) throw notFound(`Prodotto ${id} non trovato`);
     if (isPrismaError(err, "P2002")) throw conflict(`Esiste già un prodotto con SKU ${data.sku}`);
