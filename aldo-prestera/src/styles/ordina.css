@@ -1599,3 +1599,14 @@ body:has(.o-confirm) {
   font-weight: 400;
   opacity: 0.6;
 }
+.o-sale {
+  color: var(--red);
+  font-weight: 600;
+}
+/* Sul cartellino scuro delle schede con foto il rosso si leggerebbe male: diventa rosso lo sfondo */
+.o-card__price:has(.o-sale) {
+  background: var(--red);
+}
+.o-card__price .o-sale {
+  color: var(--white);
+}
