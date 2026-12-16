@@ -1438,7 +1438,7 @@ h2 {
   max-width: 720px;
   margin: 0 auto;
 }
-/* Colonna a lato (ricerca + categorie) e prodotti; sul telefono le categorie sono un menù a tendina */
+/* Colonna a lato (ricerca + categorie) e prodotti; sul telefono le categorie si aprono da un pulsante */
 .g-sconti__corpo {
   display: flex;
   flex-direction: column;
@@ -1454,8 +1454,103 @@ h2 {
   flex: none;
   border-radius: 6px;
 }
+.g-sconti__titolo {
+  margin: 6px 0 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 1.1;
+}
+.g-sconti__apri {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 50px;
+  padding: 0 18px;
+  background: var(--ink);
+  color: var(--on-dark);
+  border-radius: 40px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: left;
+}
+.g-sconti__freccia {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-3px) rotate(45deg);
+  transition: transform 0.2s;
+}
+.g-sconti__apri[aria-expanded='true'] .g-sconti__freccia {
+  transform: translateY(2px) rotate(225deg);
+}
 .g-sconti__lato {
   display: none;
+  flex-direction: column;
+  flex: none;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.g-sconti__lato.is-open {
+  display: flex;
+}
+.g-sconti__lato button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 4px 12px;
+  text-align: left;
+  font-size: 15px;
+  border-left: 3px solid transparent;
+  border-bottom: 1px solid var(--border);
+}
+.g-sconti__lato button.is-active {
+  border-left-color: var(--red);
+  background: #fbeceb;
+  font-weight: 600;
+}
+.g-sconti__lato small {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+/* Bollino rosso: quanti prodotti della categoria sono in sconto */
+.g-sconti__lato i {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--red);
+  color: var(--white);
+  font-style: normal;
+  text-align: center;
+}
+/* «In sconto», ultima voce: rossa per distinguerla dalle categorie */
+.g-sconti__lato .g-sconti__scontati {
+  background: var(--red);
+  color: var(--white);
+  border-left-color: var(--red);
+  border-bottom: 0;
+  font-weight: 600;
+}
+.g-sconti__lato .g-sconti__scontati.is-active {
+  background: var(--ink);
+}
+.g-sconti__lato .g-sconti__scontati small {
+  color: var(--white);
 }
 .g-sconti__elenco {
   min-width: 0;
@@ -1479,65 +1574,14 @@ h2 {
     max-height: calc(100vh - 24px);
     overflow-y: auto;
   }
-  .g-sconti__colonna .g-sconti__tendina {
+  .g-sconti__apri {
     display: none;
   }
   .g-sconti__lato {
     display: flex;
-    flex-direction: column;
-    flex: none;
-    background: var(--white);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    overflow: hidden;
   }
   .g-sconti__lato button {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
     min-height: 42px;
-    padding: 4px 12px;
-    text-align: left;
-    font-size: 15px;
-    border-left: 3px solid transparent;
-    border-bottom: 1px solid var(--border);
-  }
-  .g-sconti__lato button.is-active {
-    border-left-color: var(--red);
-    background: #fbeceb;
-    font-weight: 600;
-  }
-  .g-sconti__lato small {
-    display: flex;
-    gap: 8px;
-    white-space: nowrap;
-    color: var(--muted);
-    font-weight: 400;
-  }
-  /* Bollino rosso: quanti prodotti della categoria sono in sconto */
-  .g-sconti__lato i {
-    min-width: 20px;
-    padding: 0 6px;
-    border-radius: 10px;
-    background: var(--red);
-    color: var(--white);
-    font-style: normal;
-    text-align: center;
-  }
-  /* «In sconto», ultima voce: rossa per distinguerla dalle categorie */
-  .g-sconti__lato .g-sconti__scontati {
-    background: var(--red);
-    color: var(--white);
-    border-left-color: var(--red);
-    border-bottom: 0;
-    font-weight: 600;
-  }
-  .g-sconti__lato .g-sconti__scontati.is-active {
-    background: var(--ink);
-  }
-  .g-sconti__lato .g-sconti__scontati small {
-    color: var(--white);
   }
 }
 @media (min-width: 1100px) {

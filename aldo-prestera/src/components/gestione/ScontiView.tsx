@@ -198,6 +198,8 @@ export default function ScontiView({ say }: { say: (text: string, opts?: { error
   const [busy, setBusy] = useState(false);
   /** Voce aperta nell'elenco a lato: una categoria oppure SCONTATI */
   const [scelta, setScelta] = useState('');
+  /** Elenco delle categorie aperto (solo sul telefono, su computer è sempre visibile) */
+  const [elencoAperto, setElencoAperto] = useState(false);
 
   const load = async () => {
     const res = await api('/api/gestione/sconti');
@@ -242,6 +244,7 @@ export default function ScontiView({ say }: { say: (text: string, opts?: { error
   const apri = (nome: string) => {
     setScelta(nome);
     setQ('');
+    setElencoAperto(false);
   };
   const selezionati = prodotti.filter((p) => scelti.includes(p.id));
 
@@ -274,7 +277,26 @@ export default function ScontiView({ say }: { say: (text: string, opts?: { error
               value={q}
               onInput={(e) => setQ((e.currentTarget as HTMLInputElement).value)}
             />
-            <nav class="g-sconti__lato" aria-label="Categorie">
+            <h3 class="g-sconti__titolo" id="sc-cat">
+              Categorie
+            </h3>
+            <button
+              type="button"
+              class="g-sconti__apri"
+              aria-expanded={elencoAperto}
+              aria-controls="sc-elenco-cat"
+              aria-describedby="sc-cat"
+              onClick={() => setElencoAperto(!elencoAperto)}
+            >
+              <span>{testo ? 'Risultati della ricerca' : corrente}</span>
+              <span class="g-sconti__freccia" aria-hidden="true" />
+            </button>
+            <nav
+              id="sc-elenco-cat"
+              class={`g-sconti__lato${elencoAperto ? ' is-open' : ''}`}
+              aria-labelledby="sc-cat"
+              onKeyDown={(e) => e.key === 'Escape' && setElencoAperto(false)}
+            >
               {gruppi.map((g) => {
                 const inSconto = g.voci.filter((v) => v.sconto_tipo).length;
                 const quantiScelti = g.voci.filter((v) => scelti.includes(v.id)).length;
@@ -300,16 +322,6 @@ export default function ScontiView({ say }: { say: (text: string, opts?: { error
                 <small>{scontati.length}</small>
               </button>
             </nav>
-            <select class="g-input g-sconti__tendina" aria-label="Categoria" value={corrente} onChange={(e) => apri((e.currentTarget as HTMLSelectElement).value)}>
-              {gruppi.map((g) => (
-                <option key={g.nome} value={g.nome}>
-                  {g.nome} ({g.voci.length})
-                </option>
-              ))}
-              <option value={SCONTATI}>
-                ★ {SCONTATI} ({scontati.length})
-              </option>
-            </select>
           </div>
         <div class="g-sconti__elenco">
         {mostrati.length === 0 && <p class="g-empty">{testo ? 'Nessun prodotto trovato.' : 'Nessun prodotto ha uno sconto.'}</p>}
