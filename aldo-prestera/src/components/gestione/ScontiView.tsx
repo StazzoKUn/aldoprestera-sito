@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { eur } from '../../lib/format';
 import { api } from './api';
 import { Modal } from './Modal';
@@ -196,6 +196,8 @@ export default function ScontiView({ say }: { say: (text: string, opts?: { error
   const [scelti, setScelti] = useState<string[]>([]);
   const [aperta, setAperta] = useState(false);
   const [busy, setBusy] = useState(false);
+  const riga = useRef<HTMLDivElement>(null);
+  const scorri = (verso: 1 | -1) => riga.current?.scrollBy({ left: verso * riga.current.clientWidth * 0.8, behavior: 'smooth' });
 
   const load = async () => {
     const res = await api('/api/gestione/sconti');
@@ -269,11 +271,19 @@ export default function ScontiView({ say }: { say: (text: string, opts?: { error
         </div>
         {gruppi.length > 1 && (
           <nav class="g-sconti__salta" aria-label="Vai alla categoria">
+            <button type="button" class="g-sconti__freccia" aria-label="Categorie precedenti" onClick={() => scorri(-1)}>
+              ‹
+            </button>
+            <div class="g-sconti__riga-cat" ref={riga}>
             {gruppi.map((g) => (
               <button type="button" key={g.nome} onClick={() => document.getElementById(idCategoria(g.nome))?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
                 {g.nome} <small>{g.voci.length}</small>
               </button>
             ))}
+            </div>
+            <button type="button" class="g-sconti__freccia" aria-label="Categorie successive" onClick={() => scorri(1)}>
+              ›
+            </button>
           </nav>
         )}
 

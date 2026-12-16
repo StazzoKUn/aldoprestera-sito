@@ -1439,45 +1439,66 @@ h2 {
   margin: 0 auto;
 }
 .g-sconti__salta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+/* Categorie su una riga sola, che scorre (dito, rotella o frecce) */
+.g-sconti__riga-cat {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.g-sconti__riga-cat button {
+  flex: none;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--border-2);
+  border-radius: 40px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.g-sconti__riga-cat button:hover,
+.g-sconti__freccia:hover {
+  border-color: var(--ink);
+}
+.g-sconti__riga-cat small {
+  color: var(--muted);
+}
+.g-sconti__freccia {
   display: none;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border-2);
+  border-radius: 50%;
+  font-size: 20px;
 }
 .g-sconti__griglia {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-  gap: 20px;
   width: 100%;
   margin: 0 auto;
 }
 .g-sconti__griglia.is-1 {
   max-width: 560px;
 }
+/* Colonne bilanciate dal browser: le categorie piccole si impilano sotto le altre, senza spezzarsi */
 .g-sconti__cat {
+  break-inside: avoid;
+  margin-bottom: 20px;
   scroll-margin-top: 16px;
 }
 @media (min-width: 768px) {
-  .g-sconti__salta {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-  }
-  .g-sconti__salta button {
-    min-height: 36px;
-    padding: 0 14px;
-    border: 1px solid var(--border-2);
-    border-radius: 40px;
-    font-size: 13px;
-  }
-  .g-sconti__salta button:hover {
-    border-color: var(--ink);
-  }
-  .g-sconti__salta small {
-    color: var(--muted);
+  .g-sconti__freccia {
+    display: block;
   }
   .g-sconti__griglia.is-2,
   .g-sconti__griglia.is-3 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-count: 2;
+    column-gap: 20px;
   }
   .g-sconti__griglia.is-2 {
     max-width: 900px;
@@ -1492,7 +1513,7 @@ h2 {
 }
 @media (min-width: 1200px) {
   .g-sconti__griglia.is-3 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-count: 3;
   }
 }
 
@@ -1520,4 +1541,10 @@ h2 {
   display: flex;
   justify-content: space-between;
   font-size: 14px;
+}
+
+/* Schermata «Inizia servizio» al centro anche in verticale */
+.g-start {
+  justify-content: center;
+  padding-bottom: 56px;
 }
