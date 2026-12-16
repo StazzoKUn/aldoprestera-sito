@@ -54,6 +54,9 @@ const gemella = (p: Prodotto, tutti: Prodotto[]) => {
   return tutti.find((x) => x.sku === sku);
 };
 
+/** Voce in fondo alle categorie: tutti i prodotti che hanno uno sconto */
+const SCONTATI = 'In sconto';
+
 const oggi = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' }).format(new Date());
 const dataBreve = (ymd: string) =>
   new Intl.DateTimeFormat('it-IT', { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(new Date(`${ymd}T12:00:00Z`)).replace(/\./g, '');
@@ -190,11 +193,10 @@ export default function ScontiView({ say }: { say: (text: string, opts?: { error
   const [prodotti, setProdotti] = useState<Prodotto[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [q, setQ] = useState('');
-  const [soloScontati, setSoloScontati] = useState(false);
   const [scelti, setScelti] = useState<string[]>([]);
   const [aperta, setAperta] = useState(false);
   const [busy, setBusy] = useState(false);
-  /** Categoria aperta (elenco a lato) */
+  /** Voce aperta nell'elenco a lato: una categoria oppure SCONTATI */
   const [scelta, setScelta] = useState('');
 
   const load = async () => {
@@ -224,15 +226,24 @@ export default function ScontiView({ say }: { say: (text: string, opts?: { error
   }
 
   const testo = q.trim().toLowerCase();
-  const visibili = prodotti
-    .filter((p) => (!soloScontati || p.sconto_tipo) && (!testo || `${p.nome} ${categoria(p.sku)}`.toLowerCase().includes(testo)))
-    .sort((a, b) => ordineCategoria(a.sku) - ordineCategoria(b.sku));
-  const gruppi = [...new Set(visibili.map((p) => categoria(p.sku)))].map((nome) => ({ nome, voci: visibili.filter((p) => categoria(p.sku) === nome) }));
-  // Una categoria per volta; cercando un testo si vedono invece tutti i risultati
-  const corrente = gruppi.find((g) => g.nome === scelta) ?? gruppi[0];
-  const mostrati = testo ? gruppi : corrente ? [corrente] : [];
+  const ordinati = [...prodotti].sort((a, b) => ordineCategoria(a.sku) - ordineCategoria(b.sku));
+  const raggruppa = (lista: Prodotto[]) =>
+    [...new Set(lista.map((p) => categoria(p.sku)))].map((nome) => ({ nome, voci: lista.filter((p) => categoria(p.sku) === nome) }));
+  const gruppi = raggruppa(ordinati);
+  const scontati = ordinati.filter((p) => p.sconto_tipo);
+  const corrente = scelta === SCONTATI ? SCONTATI : (gruppi.find((g) => g.nome === scelta) ?? gruppi[0])?.nome;
+  // Una voce per volta; cercando un testo si vedono invece i risultati di tutte le categorie
+  const mostrati = testo
+    ? raggruppa(ordinati.filter((p) => `${p.nome} ${categoria(p.sku)}`.toLowerCase().includes(testo)))
+    : corrente === SCONTATI
+      ? raggruppa(scontati)
+      : gruppi.filter((g) => g.nome === corrente);
+  /** Scegliere una voce chiude la ricerca */
+  const apri = (nome: string) => {
+    setScelta(nome);
+    setQ('');
+  };
   const selezionati = prodotti.filter((p) => scelti.includes(p.id));
-  const quantiScontati = prodotti.filter((p) => p.sconto_tipo).length;
 
   const toggle = (ids: string[], si: boolean) => setScelti((s) => (si ? [...new Set([...s, ...ids])] : s.filter((x) => !ids.includes(x))));
 
@@ -253,57 +264,55 @@ export default function ScontiView({ say }: { say: (text: string, opts?: { error
         <aside class="g-rules" aria-label="Come funziona">
           Tocca uno o più prodotti, poi «Metti in sconto». Il prezzo di listino non cambia: finito lo sconto si torna da soli al prezzo normale.
         </aside>
-        <div class="g-sconti__filtri">
-        <div>
-          <label class="g-label" for="sc-q">
-            Cerca un prodotto o una categoria
-          </label>
-          <input id="sc-q" class="g-input" type="search" value={q} onInput={(e) => setQ((e.currentTarget as HTMLInputElement).value)} />
-        </div>
-        <div class="g-subtabs">
-          <button class={soloScontati ? '' : 'is-active'} aria-pressed={!soloScontati} onClick={() => setSoloScontati(false)}>
-            Tutti
-          </button>
-          <button class={soloScontati ? 'is-active' : ''} aria-pressed={soloScontati} onClick={() => setSoloScontati(true)}>
-            Con sconto
-            <span class="g-badge">{quantiScontati}</span>
-          </button>
-        </div>
-        </div>
-        <div class={`g-sconti__corpo${testo || gruppi.length === 0 ? ' is-intero' : ''}`}>
-        {!testo && corrente && (
-          <>
+        <div class="g-sconti__corpo">
+          <div class="g-sconti__colonna">
+            <input
+              class="g-input g-sconti__cerca"
+              type="search"
+              placeholder="Cerca un prodotto"
+              aria-label="Cerca un prodotto o una categoria"
+              value={q}
+              onInput={(e) => setQ((e.currentTarget as HTMLInputElement).value)}
+            />
             <nav class="g-sconti__lato" aria-label="Categorie">
               {gruppi.map((g) => {
-                const scontati = g.voci.filter((v) => v.sconto_tipo).length;
+                const inSconto = g.voci.filter((v) => v.sconto_tipo).length;
                 const quantiScelti = g.voci.filter((v) => scelti.includes(v.id)).length;
+                const attiva = !testo && g.nome === corrente;
                 return (
-                  <button type="button" key={g.nome} class={g === corrente ? 'is-active' : ''} aria-current={g === corrente ? 'true' : undefined} onClick={() => setScelta(g.nome)}>
+                  <button type="button" key={g.nome} class={attiva ? 'is-active' : ''} aria-current={attiva ? 'true' : undefined} onClick={() => apri(g.nome)}>
                     <span>{g.nome}</span>
                     <small>
                       {quantiScelti > 0 && <b>{quantiScelti} ✓</b>}
-                      {scontati > 0 && <i>{scontati} in sconto</i>}
+                      {inSconto > 0 && <i aria-label={`${inSconto} in sconto`}>{inSconto}</i>}
                       {g.voci.length}
                     </small>
                   </button>
                 );
               })}
+              <button
+                type="button"
+                class={`g-sconti__scontati${!testo && corrente === SCONTATI ? ' is-active' : ''}`}
+                aria-current={!testo && corrente === SCONTATI ? 'true' : undefined}
+                onClick={() => apri(SCONTATI)}
+              >
+                <span>{SCONTATI}</span>
+                <small>{scontati.length}</small>
+              </button>
             </nav>
-            <div class="g-sconti__tendina">
-              <label class="g-label" for="sc-cat">
-                Categoria
-              </label>
-              <select id="sc-cat" class="g-input" value={corrente.nome} onChange={(e) => setScelta((e.currentTarget as HTMLSelectElement).value)}>
-                {gruppi.map((g) => (
-                  <option key={g.nome} value={g.nome}>
-                    {g.nome} ({g.voci.length})
-                  </option>
-                ))}
-              </select>
-            </div>
-          </>
-        )}
+            <select class="g-input g-sconti__tendina" aria-label="Categoria" value={corrente} onChange={(e) => apri((e.currentTarget as HTMLSelectElement).value)}>
+              {gruppi.map((g) => (
+                <option key={g.nome} value={g.nome}>
+                  {g.nome} ({g.voci.length})
+                </option>
+              ))}
+              <option value={SCONTATI}>
+                ★ {SCONTATI} ({scontati.length})
+              </option>
+            </select>
+          </div>
         <div class="g-sconti__elenco">
+        {mostrati.length === 0 && <p class="g-empty">{testo ? 'Nessun prodotto trovato.' : 'Nessun prodotto ha uno sconto.'}</p>}
         {mostrati.map((g) => {
           const ids = g.voci.map((v) => v.id);
           const tutti = ids.every((id) => scelti.includes(id));

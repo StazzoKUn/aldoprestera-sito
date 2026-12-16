@@ -1438,12 +1438,21 @@ h2 {
   max-width: 720px;
   margin: 0 auto;
 }
-/* Categorie a lato e prodotti della sola categoria scelta; sul telefono le categorie sono un menù a tendina */
+/* Colonna a lato (ricerca + categorie) e prodotti; sul telefono le categorie sono un menù a tendina */
 .g-sconti__corpo {
   display: flex;
   flex-direction: column;
   gap: 14px;
   width: 100%;
+}
+.g-sconti__colonna {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.g-sconti__colonna .g-input {
+  flex: none;
+  border-radius: 6px;
 }
 .g-sconti__lato {
   display: none;
@@ -1460,21 +1469,23 @@ h2 {
 @media (min-width: 768px) {
   .g-sconti__corpo {
     display: grid;
-    grid-template-columns: 260px minmax(0, 1fr);
+    grid-template-columns: 270px minmax(0, 1fr);
     align-items: start;
     gap: 24px;
   }
-  .g-sconti__corpo.is-intero {
-    grid-template-columns: minmax(0, 1fr);
+  .g-sconti__colonna {
+    position: sticky;
+    top: 12px;
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
   }
-  .g-sconti__tendina {
+  .g-sconti__colonna .g-sconti__tendina {
     display: none;
   }
   .g-sconti__lato {
     display: flex;
     flex-direction: column;
-    position: sticky;
-    top: 12px;
+    flex: none;
     background: var(--white);
     border: 1px solid var(--border);
     border-radius: 6px;
@@ -1485,15 +1496,12 @@ h2 {
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
-    padding: 6px 12px;
+    min-height: 42px;
+    padding: 4px 12px;
     text-align: left;
     font-size: 15px;
     border-left: 3px solid transparent;
     border-bottom: 1px solid var(--border);
-  }
-  .g-sconti__lato button:last-child {
-    border-bottom: 0;
   }
   .g-sconti__lato button.is-active {
     border-left-color: var(--red);
@@ -1507,9 +1515,29 @@ h2 {
     color: var(--muted);
     font-weight: 400;
   }
+  /* Bollino rosso: quanti prodotti della categoria sono in sconto */
   .g-sconti__lato i {
-    color: var(--red);
+    min-width: 20px;
+    padding: 0 6px;
+    border-radius: 10px;
+    background: var(--red);
+    color: var(--white);
     font-style: normal;
+    text-align: center;
+  }
+  /* «In sconto», ultima voce: rossa per distinguerla dalle categorie */
+  .g-sconti__lato .g-sconti__scontati {
+    background: var(--red);
+    color: var(--white);
+    border-left-color: var(--red);
+    border-bottom: 0;
+    font-weight: 600;
+  }
+  .g-sconti__lato .g-sconti__scontati.is-active {
+    background: var(--ink);
+  }
+  .g-sconti__lato .g-sconti__scontati small {
+    color: var(--white);
   }
 }
 @media (min-width: 1100px) {
