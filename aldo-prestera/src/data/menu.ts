@@ -5,8 +5,10 @@ export interface MenuItem {
   id: string;
   name: string;
   desc: string;
-  /** Prezzo in euro */
+  /** Prezzo in euro (già scontato, se c'è uno sconto) */
   price: number;
+  /** Prezzo di listino, presente solo quando la voce è in sconto: si mostra barrato */
+  listPrice?: number;
   /** Nome file in src/assets/ (opzionale) */
   img?: string;
 }

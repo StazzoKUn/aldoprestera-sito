@@ -116,7 +116,7 @@ Fonte unica del menù: `ordini-api/prisma/seed/prodotti-aldo-prestera.ts`. Listi
 
 Per aggiornare un DB già popolato (`db:menu` serve solo a tabella vuota): `npm run db:menu-aggiorna` fa una **prova** (non scrive), `npm run db:menu-aggiorna -- --applica` applica. Identifica i prodotti per SKU, aggiorna prezzo/IVA/descrizione, crea i nuovi, **disattiva** (mai cancella) quelli usciti dal seed. Su Plesk si carica solo seed, `scripts/menu-aggiorna.ts` e `package.json` nell'app API; nel campo «Run script» NON si scrive `npm` (lo aggiunge Plesk): `run db:menu-aggiorna -- --applica`. Prima di applicare: backup della tabella `prodotto` da phpMyAdmin. Il sito rilegge il menù ogni 60 s, nessun deploy del sito.
 
-## Sconti sui prodotti (database, API e pannello fatti il 2026-12-16; prezzo barrato nel sito da fare)
+## Sconti sui prodotti (database, API, pannello e prezzo barrato in `/ordina` fatti il 2026-12-16; manca l'avviso se il prezzo cambia mentre si ordina)
 
 Richiesta di Aldo: mettere in sconto i prodotti. Decisioni del 2026-12-16:
 - Sconto **sul prodotto** (nessuna tabella promozioni): `sconto_tipo` (`prezzo` = prezzo finale in euro, `percentuale`), `sconto_valore`, `sconto_dal`, `sconto_al` (giorni di Roma, compresi, facoltativi). `prezzo` resta il listino e `db:menu-aggiorna` non tocca gli sconti.

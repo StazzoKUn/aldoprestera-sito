@@ -612,7 +612,10 @@ export default function OrderApp({ menu, images, logo, phone, phoneHref }: Props
                               height={640}
                             />
                           )}
-                          <span class="o-card__price">{eur(it.price)}</span>
+                          <span class="o-card__price">
+                            {it.listPrice !== undefined && <s class="o-was">{eur(it.listPrice)}</s>}
+                            {eur(it.price)}
+                          </span>
                           <div class="o-card__action">
                             {q === 0 ? (
                               <button type="button" class="o-add" onClick={() => setQty(it.id, 1)} aria-label={`Aggiungi ${it.name}`}>
@@ -647,10 +650,17 @@ export default function OrderApp({ menu, images, logo, phone, phoneHref }: Props
                           <h3>{it.name}</h3>
                           <span>
                             {it.desc}
-                            <span class="o-mob"> · {eur(it.price)}</span>
+                            <span class="o-mob">
+                              {' · '}
+                              {it.listPrice !== undefined && <s class="o-was">{eur(it.listPrice)}</s>}
+                              {eur(it.price)}
+                            </span>
                           </span>
                         </div>
-                        <span class="o-row__price o-desk">{eur(it.price)}</span>
+                        <span class="o-row__price o-desk">
+                          {it.listPrice !== undefined && <s class="o-was">{eur(it.listPrice)}</s>}
+                          {eur(it.price)}
+                        </span>
                         {q === 0 ? (
                           <button type="button" class="o-plus" onClick={() => setQty(it.id, 1)} aria-label={`Aggiungi ${it.name}`}>
                             +

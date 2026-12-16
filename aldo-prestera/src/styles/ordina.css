@@ -1591,3 +1591,11 @@ body:has(.o-confirm) {
 .o-booklink:hover b {
   text-decoration: underline;
 }
+
+/* Prezzo di listino barrato accanto a quello scontato */
+.o-was {
+  margin-right: 6px;
+  font-size: 0.85em;
+  font-weight: 400;
+  opacity: 0.6;
+}
