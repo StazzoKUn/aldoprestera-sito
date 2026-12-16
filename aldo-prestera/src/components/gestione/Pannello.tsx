@@ -5,6 +5,7 @@ import type { Scheda } from '../../lib/gestione';
 import { api } from './api';
 import { Modal } from './Modal';
 import OrariView from './OrariView';
+import ScontiView from './ScontiView';
 import {
   CancelReservationModal,
   PrenotazioniColumns,
@@ -288,7 +289,7 @@ export default function Pannello({ userName, logo }: Props) {
   /** si incrementa a ogni aggiornamento: lo storico si ricarica insieme alle liste */
   const [tick, setTick] = useState(0);
   // Prenotazioni tavolo
-  const [area, setArea] = useState<'ordini' | 'prenotazioni' | 'orari'>('ordini');
+  const [area, setArea] = useState<'ordini' | 'prenotazioni' | 'orari' | 'sconti'>('ordini');
   const [prenLists, setPrenLists] = useState<PrenLists | null>(null);
   const [prenTab, setPrenTab] = useState<Tab>('da');
   const [prenRejecting, setPrenRejecting] = useState<PrenCard | null>(null);
@@ -544,10 +545,15 @@ export default function Pannello({ userName, logo }: Props) {
         <button class={area === 'orari' ? 'is-active' : ''} aria-current={area === 'orari' ? 'true' : undefined} onClick={() => setArea('orari')}>
           Orari
         </button>
+        <button class={area === 'sconti' ? 'is-active' : ''} aria-current={area === 'sconti' ? 'true' : undefined} onClick={() => setArea('sconti')}>
+          Sconti
+        </button>
       </nav>
 
       {area === 'orari' ? (
         <OrariView say={say} />
+      ) : area === 'sconti' ? (
+        <ScontiView say={say} />
       ) : area === 'prenotazioni' ? (
         <>
           <nav class="g-tabs" aria-label="Liste prenotazioni">

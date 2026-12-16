@@ -878,6 +878,21 @@ h2 {
   background: var(--red);
   color: var(--white);
 }
+/* Quattro sezioni su un telefono: scritte più strette e contatore sotto il nome */
+@media (max-width: 479px) {
+  .g-areas {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+  .g-areas button {
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    padding: 4px 0;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+}
 /* Promemoria del tavolo nelle schede delle prenotazioni */
 .g-table {
   margin: 4px 0 12px;
@@ -1271,4 +1286,91 @@ h2 {
   .g-cal__lab {
     display: block;
   }
+}
+
+/* ---------- Sconti ---------- */
+.g-sconti__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.g-sconti__head h3 {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.g-sconti__riga {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+.g-sconti__riga:has(input:checked) {
+  border-color: var(--red);
+  background: #fbeceb;
+}
+.g-sconti__nome {
+  flex: 1;
+  min-width: 0;
+}
+.g-sconti__stato {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+}
+.g-sconti__stato.is-attivo {
+  color: var(--red);
+}
+.g-sconti__prezzo {
+  text-align: right;
+  white-space: nowrap;
+}
+.g-sconti__prezzo s,
+.g-sconti__prev s {
+  color: var(--muted);
+  font-size: 0.875em;
+}
+.g-sconti__barra {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 0 12px;
+  background: var(--paper);
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+}
+.g-sconti__barra > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.g-sconti__barra > div {
+  display: flex;
+  gap: 10px;
+}
+.g-sconti__barra .g-btn {
+  flex: 1;
+}
+.g-sconti__prev {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  max-height: 180px;
+  overflow-y: auto;
+  font-size: 14px;
+}
+.g-sconti__prev li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border);
+}
+.g-sconti__prev li > :last-child {
+  white-space: nowrap;
 }
