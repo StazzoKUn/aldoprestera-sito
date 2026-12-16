@@ -137,6 +137,8 @@ Richiesta di Aldo: mettere in sconto i prodotti. Decisioni del 2026-12-16:
 
 Procedura in `aldo-prestera/docs/DEPLOY-plesk.md`. **I pacchetti li genera Claude**, senza chiedere all'utente di farlo: `npm run build` nel sito e `python scripts/pack-plesk.py`, che li mette in `deploy/<data>/`. I backup (dump del DB e copie delle app di Plesk) vanno in `backup/<data>/db/` e `backup/<data>/plesk/`. `deploy/` e `backup/` non vanno su git.
 
+> **Attenzione (2026-12-16)**: il menù in produzione è più avanti del seed (55 descrizioni con gli ingredienti, «Zucca a modo mio» al posto di «Zucca Modomia»). Finché il seed non è riallineato **non usare `db:menu-aggiorna -- --applica`**: cancellerebbe quei dati, e la prova non li elenca.
+
 ## Lavorare su due PC
 
 - All'inizio di ogni sessione: `git pull`. Alla fine: commit e `git push` (solo se l'utente lo chiede).

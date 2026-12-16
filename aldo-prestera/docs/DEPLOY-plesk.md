@@ -47,12 +47,9 @@ Va aggiornata **prima del sito**: il sito nuovo ha bisogno delle route nuove, qu
    - `run db:deploy` — applica le migration mancanti. Dal dump del 2026-12-16 risultano già applicate fino a `20261210100000_orari_prenotazioni`: è attesa solo `20261216100013_sconti_prodotto`, che aggiunge solo colonne.
 4. **Restart App**, poi apri `https://api.aldoprestera.it/health`.
 
-### 3. Menù
+### 3. Menù: **saltare**
 
-1. `run db:menu-aggiorna` — è una **prova**, non scrive: leggi l'elenco di prezzi cambiati, prodotti nuovi e disattivati.
-2. Se è giusto: `run db:menu-aggiorna -- --applica`.
-
-Mai `db:seed` in produzione.
+**Non lanciare `db:menu-aggiorna -- --applica`.** Dal dump del 2026-12-16 il menù online ha già prezzi e prodotti giusti, e in più ha 55 descrizioni (ingredienti) e la pizza «Zucca a modo mio» che nel seed non ci sono: applicando andrebbero persi. La prova del comando **non elenca** le descrizioni che cambierebbe.
 
 ### 4. Poi il sito (`/sito-app`)
 
