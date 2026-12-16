@@ -294,6 +294,8 @@ export default function Pannello({ userName, logo }: Props) {
   const [prenTab, setPrenTab] = useState<Tab>('da');
   const [prenRejecting, setPrenRejecting] = useState<PrenCard | null>(null);
   const [prenCanceling, setPrenCanceling] = useState<PrenCard | null>(null);
+  /** Menù delle sezioni aperto (solo sul telefono) */
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const audio = useRef<AudioContext | null>(null);
   const wake = useRef<{ release: () => Promise<void> } | null>(null);
@@ -529,7 +531,22 @@ export default function Pannello({ userName, logo }: Props) {
       </header>
       {!wakeOk && <p class="g-note">Lo schermo potrebbe spegnersi: impostalo su “sempre acceso” o tieni il telefono in carica.</p>}
 
-      <nav class="g-areas" aria-label="Sezione">
+      <nav
+        class={`g-areas${menuOpen ? ' is-open' : ''}`}
+        aria-label="Sezione"
+        onClick={(e) => (e.target as HTMLElement).closest('.g-areas__list button') && setMenuOpen(false)}
+        onKeyDown={(e) => e.key === 'Escape' && setMenuOpen(false)}
+      >
+        <button type="button" class="g-areas__toggle" aria-expanded={menuOpen} aria-controls="g-sezioni" onClick={() => setMenuOpen(!menuOpen)}>
+          <span class="g-areas__icona" aria-hidden="true" />
+          <span>{{ ordini: 'Ordini', prenotazioni: 'Prenotazioni', orari: 'Orari', sconti: 'Sconti' }[area]}</span>
+          {pending > 0 && (
+            <span class="g-badge g-badge--alert" aria-label={`${pending} da gestire`}>
+              {pending}
+            </span>
+          )}
+        </button>
+        <div class="g-areas__list" id="g-sezioni">
         <button class={area === 'ordini' ? 'is-active' : ''} aria-current={area === 'ordini' ? 'true' : undefined} onClick={() => setArea('ordini')}>
           Ordini
           <span class={`g-badge${pendingOrders > 0 ? ' g-badge--alert' : ''}`}>{pendingOrders}</span>
@@ -548,6 +565,7 @@ export default function Pannello({ userName, logo }: Props) {
         <button class={area === 'sconti' ? 'is-active' : ''} aria-current={area === 'sconti' ? 'true' : undefined} onClick={() => setArea('sconti')}>
           Sconti
         </button>
+        </div>
       </nav>
 
       {area === 'orari' ? (

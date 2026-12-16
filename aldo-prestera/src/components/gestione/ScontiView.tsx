@@ -46,6 +46,8 @@ const ordineCategoria = (sku: string) => {
   return (i < 0 ? CATEGORIE.length : i) * 2 + (secondo === 'SG' ? 1 : 0);
 };
 
+const idCategoria = (nome: string) => `sc-${nome.toLowerCase().replace(/[^a-z]+/g, '-')}`;
+
 /** La stessa pizza senza glutine: "CLA-MARGHERITA" → "CLA-SG-MARGHERITA-SENZA-GLUTINE" */
 const gemella = (p: Prodotto, tutti: Prodotto[]) => {
   const [prefisso, secondo, ...resto] = p.sku.split('-');
@@ -242,12 +244,13 @@ export default function ScontiView({ say }: { say: (text: string, opts?: { error
   };
 
   return (
-    <main class="g-orari">
-      <section class="g-orari__sec g-orari__sec--stretta" aria-labelledby="sc-titolo">
+    <main class="g-orari g-sconti">
+      <section class="g-orari__sec g-sconti__sec" aria-labelledby="sc-titolo">
         <h2 id="sc-titolo">Sconti</h2>
         <aside class="g-rules" aria-label="Come funziona">
           Tocca uno o più prodotti, poi «Metti in sconto». Il prezzo di listino non cambia: finito lo sconto si torna da soli al prezzo normale.
         </aside>
+        <div class="g-sconti__filtri">
         <div>
           <label class="g-label" for="sc-q">
             Cerca un prodotto o una categoria
@@ -263,13 +266,25 @@ export default function ScontiView({ say }: { say: (text: string, opts?: { error
             <span class="g-badge">{quantiScontati}</span>
           </button>
         </div>
+        </div>
+        {gruppi.length > 1 && (
+          <nav class="g-sconti__salta" aria-label="Vai alla categoria">
+            {gruppi.map((g) => (
+              <button type="button" key={g.nome} onClick={() => document.getElementById(idCategoria(g.nome))?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+                {g.nome} <small>{g.voci.length}</small>
+              </button>
+            ))}
+          </nav>
+        )}
 
         {gruppi.length === 0 && <p class="g-empty">{soloScontati && !testo ? 'Nessun prodotto ha uno sconto.' : 'Nessun prodotto trovato.'}</p>}
+        {/* La griglia si adatta a quante categorie ci sono (una sola resta stretta al centro) */}
+        <div class={`g-sconti__griglia is-${Math.min(gruppi.length, 3)}`}>
         {gruppi.map((g) => {
           const ids = g.voci.map((v) => v.id);
           const tutti = ids.every((id) => scelti.includes(id));
           return (
-            <div class="g-sconti__cat" key={g.nome}>
+            <div class="g-sconti__cat" key={g.nome} id={idCategoria(g.nome)}>
               <div class="g-sconti__head">
                 <h3>{g.nome}</h3>
                 <button type="button" class="g-link" onClick={() => toggle(ids, !tutti)}>
@@ -304,6 +319,7 @@ export default function ScontiView({ say }: { say: (text: string, opts?: { error
             </div>
           );
         })}
+        </div>
 
         {selezionati.length > 0 && (
           <div class="g-sconti__barra" role="group" aria-label="Azioni sui prodotti scelti">

@@ -878,19 +878,61 @@ h2 {
   background: var(--red);
   color: var(--white);
 }
-/* Quattro sezioni su un telefono: scritte più strette e contatore sotto il nome */
-@media (max-width: 479px) {
+/* Telefono: le sezioni stanno in un menù a hamburger */
+.g-areas__list {
+  display: contents;
+}
+.g-areas .g-areas__toggle {
+  display: none;
+}
+@media (max-width: 767px) {
   .g-areas {
-    padding-left: 4px;
-    padding-right: 4px;
-  }
-  .g-areas button {
-    flex: 1 1 auto;
     flex-direction: column;
-    gap: 2px;
-    padding: 4px 0;
-    font-size: 11px;
-    letter-spacing: 0.08em;
+    padding: 0 12px;
+  }
+  .g-areas .g-areas__toggle {
+    display: flex;
+    flex: none;
+    justify-content: flex-start;
+    gap: 12px;
+    color: var(--text);
+    border: 0;
+    margin: 0;
+  }
+  .g-areas__icona {
+    width: 20px;
+    height: 14px;
+    border-top: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    position: relative;
+  }
+  .g-areas__icona::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 4px;
+    border-top: 2px solid currentColor;
+  }
+  .g-areas__list {
+    display: none;
+    flex-direction: column;
+    padding-bottom: 8px;
+  }
+  .g-areas.is-open .g-areas__list {
+    display: flex;
+  }
+  .g-areas .g-areas__list button {
+    flex: none;
+    justify-content: space-between;
+    padding: 0 8px;
+    margin: 0;
+    border: 0;
+    border-top: 1px solid var(--border);
+    border-left: 3px solid transparent;
+  }
+  .g-areas .g-areas__list button.is-active {
+    border-left-color: var(--red);
   }
 }
 /* Promemoria del tavolo nelle schede delle prenotazioni */
@@ -1373,4 +1415,83 @@ h2 {
 }
 .g-sconti__prev li > :last-child {
   white-space: nowrap;
+}
+
+/* Sconti: pagina centrata, su computer le categorie stanno affiancate */
+.g-sconti {
+  align-items: center;
+}
+.g-sconti__sec {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+}
+.g-sconti__sec > h2,
+.g-sconti__sec > .g-rules {
+  text-align: center;
+}
+.g-sconti__filtri {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+.g-sconti__salta {
+  display: none;
+}
+.g-sconti__griglia {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+  width: 100%;
+  margin: 0 auto;
+}
+.g-sconti__griglia.is-1 {
+  max-width: 560px;
+}
+.g-sconti__cat {
+  scroll-margin-top: 16px;
+}
+@media (min-width: 768px) {
+  .g-sconti__salta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  .g-sconti__salta button {
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--border-2);
+    border-radius: 40px;
+    font-size: 13px;
+  }
+  .g-sconti__salta button:hover {
+    border-color: var(--ink);
+  }
+  .g-sconti__salta small {
+    color: var(--muted);
+  }
+  .g-sconti__griglia.is-2,
+  .g-sconti__griglia.is-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .g-sconti__griglia.is-2 {
+    max-width: 900px;
+  }
+  .g-sconti__riga {
+    min-height: 40px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    margin-bottom: 4px;
+    font-size: 15px;
+  }
+}
+@media (min-width: 1200px) {
+  .g-sconti__griglia.is-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
