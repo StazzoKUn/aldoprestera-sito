@@ -56,6 +56,8 @@ const gemella = (p: Prodotto, tutti: Prodotto[]) => {
 
 /** Voce in fondo alle categorie: tutti i prodotti che hanno uno sconto */
 const SCONTATI = 'In sconto';
+/** Voce in cima: tutto il menù, diviso per categoria */
+const TUTTI = 'Tutti i prodotti';
 
 const oggi = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' }).format(new Date());
 const dataBreve = (ymd: string) =>
@@ -233,12 +235,14 @@ export default function ScontiView({ say }: { say: (text: string, opts?: { error
     [...new Set(lista.map((p) => categoria(p.sku)))].map((nome) => ({ nome, voci: lista.filter((p) => categoria(p.sku) === nome) }));
   const gruppi = raggruppa(ordinati);
   const scontati = ordinati.filter((p) => p.sconto_tipo);
-  const corrente = scelta === SCONTATI ? SCONTATI : (gruppi.find((g) => g.nome === scelta) ?? gruppi[0])?.nome;
+  const corrente = scelta === SCONTATI || scelta === TUTTI ? scelta : (gruppi.find((g) => g.nome === scelta) ?? gruppi[0])?.nome;
   // Una voce per volta; cercando un testo si vedono invece i risultati di tutte le categorie
   const mostrati = testo
     ? raggruppa(ordinati.filter((p) => `${p.nome} ${categoria(p.sku)}`.toLowerCase().includes(testo)))
     : corrente === SCONTATI
       ? raggruppa(scontati)
+      : corrente === TUTTI
+      ? gruppi
       : gruppi.filter((g) => g.nome === corrente);
   /** Scegliere una voce chiude la ricerca */
   const apri = (nome: string) => {
@@ -297,6 +301,15 @@ export default function ScontiView({ say }: { say: (text: string, opts?: { error
               aria-labelledby="sc-cat"
               onKeyDown={(e) => e.key === 'Escape' && setElencoAperto(false)}
             >
+              <button
+                type="button"
+                class={!testo && corrente === TUTTI ? 'is-active' : ''}
+                aria-current={!testo && corrente === TUTTI ? 'true' : undefined}
+                onClick={() => apri(TUTTI)}
+              >
+                <span>{TUTTI}</span>
+                <small>{prodotti.length}</small>
+              </button>
               {gruppi.map((g) => {
                 const inSconto = g.voci.filter((v) => v.sconto_tipo).length;
                 const quantiScelti = g.voci.filter((v) => scelti.includes(v.id)).length;
