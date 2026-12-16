@@ -89,6 +89,8 @@ function OrderCard(p: {
   // Gli ordini chiusi si ripiegano per occupare meno spazio: restano visibili orario, nome e totale
   const closed = o.stato === 'consegnato' || o.stato === 'rifiutato' || o.stato === 'annullato';
   const [open, setOpen] = useState(false);
+  /** Quanto è stato tolto dal listino, in centesimi */
+  const sconto = o.righe.reduce((a, r) => (r.prezzo_listino != null ? a + cents(r.prezzo_listino) * r.quantita - cents(r.totale_riga) : a), 0);
   const folded = closed && !open;
   return (
     <article class={`g-card g-card--${o.stato}`} style={{ '--i': Math.min(p.i ?? 0, 8) }} aria-label={`Ordine ${o.numero_ordine}`}>
@@ -123,12 +125,24 @@ function OrderCard(p: {
       <ul class="g-card__items">
         {o.righe.map((r) => (
           <li key={r.id}>
-            <b>{r.quantita}×</b> {r.nome_prodotto}
+            <span>
+              <b>{r.quantita}×</b> {r.nome_prodotto}
+            </span>
+            <span class="g-card__prezzo">
+              {r.prezzo_listino != null && <s>{eur(r.prezzo_listino * r.quantita)}</s>}
+              <span class={r.prezzo_listino != null ? 'is-scontato' : undefined}>{eur(r.totale_riga)}</span>
+            </span>
           </li>
         ))}
       </ul>
       {o.note && <p class="g-card__notes">Note: {o.note}</p>}
 
+      {sconto > 0 && (
+        <div class="g-card__sconto">
+          <span>Sconto applicato</span>
+          <span>−{eur(sconto / 100)}</span>
+        </div>
+      )}
       <div class="g-card__total">
         <span>Totale{isC && o.costo_consegna > 0 ? ` (con consegna ${eur(o.costo_consegna)})` : ''}</span>
         <strong>{eur(o.totale)}</strong>

@@ -53,7 +53,7 @@ export interface Scheda {
   indirizzo: string | null;
   citofono: string | null;
   note: string | null;
-  righe: { id: string; nome_prodotto: string; quantita: number; prezzo_unitario: number; totale_riga: number }[];
+  righe: { id: string; nome_prodotto: string; quantita: number; prezzo_unitario: number; /** Listino, solo se la riga era scontata */ prezzo_listino?: number | null; totale_riga: number }[];
   costo_consegna: number;
   totale: number;
 }

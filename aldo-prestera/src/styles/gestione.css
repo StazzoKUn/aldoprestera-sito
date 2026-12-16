@@ -1495,3 +1495,29 @@ h2 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* Prezzo di ogni riga della comanda; se scontata, listino barrato */
+.g-card__items li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+.g-card__prezzo {
+  white-space: nowrap;
+}
+.g-card__prezzo s {
+  margin-right: 6px;
+  font-size: 0.85em;
+  color: var(--muted);
+}
+.g-card__prezzo .is-scontato,
+.g-card__sconto {
+  color: var(--red);
+  font-weight: 600;
+}
+.g-card__sconto {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+}
