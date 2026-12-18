@@ -44,8 +44,8 @@ export const menu: MenuCategory[] = [
     layout: 'rows',
     oven: true,
     items: [
-      { id: 'margherita', name: 'Margherita', desc: 'Pomodoro, fior di latte, basilico', price: 6 },
-      { id: 'marinara', name: 'Marinara', desc: 'Pomodoro, aglio, origano', price: 5 },
+      { id: 'margherita', name: 'Margherita', desc: 'Pomodoro, fior di latte, basilico', price: 5 },
+      { id: 'marinara', name: 'Marinara', desc: 'Pomodoro, aglio, origano', price: 4 },
       { id: 'diavola', name: 'Diavola', desc: 'Pomodoro, fior di latte, salame piccante', price: 7.5 },
       { id: 'capricciosa', name: 'Capricciosa', desc: 'Cotto, funghi, carciofi, olive', price: 8.5 },
     ],

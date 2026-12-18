@@ -41,8 +41,8 @@ const p = (categoria: Categoria, nome: string, prezzo: number, descrizione: stri
 const BASE: ProdottoMenu[] = [
   // --- Pizze Classiche (25) — listino del PDF di Aldo del 2026-12-09.
   // Ingredienti dalla foto del menù e dal PDF di Aldo (2026-12-10/11).  Cosacca (in foto, non nel DB) non aggiunta per scelta.
-  p("Pizze Classiche", "Margherita", 4, "pomodoro, mozzarella e basilico"),
-  p("Pizze Classiche", "Marinara", 5, "pomodoro, origano e aglio"),
+  p("Pizze Classiche", "Margherita", 5, "pomodoro, mozzarella e basilico"), // 2026-12-19: Aldo la vuole a 5 €
+  p("Pizze Classiche", "Marinara", 4, "pomodoro, origano e aglio"), // 2026-12-19: Aldo la vuole a 4 €
   p("Pizze Classiche", "Diavola", 7.5, "pomodoro, mozzarella e salame piccante"),
   p("Pizze Classiche", "Capricciosa", 8, "pomodoro, mozzarella, cotto, funghi, carciofi e olive"),
   p("Pizze Classiche", "Filetto", 7, "pomodorino fresco e mozzarella"),
