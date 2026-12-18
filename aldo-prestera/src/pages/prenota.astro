@@ -16,6 +16,10 @@ const [logo1, logo2] = await Promise.all([
 const logo = { src: logo1.src, srcset: `${logo1.src} 1x, ${logo2.src} 2x` };
 ---
 
-<Layout title={`Prenota un tavolo · ${site.name}`} description="Prenota un tavolo da Aldo Prestera Pizzeria: scegli il giorno, l'orario e quante persone siete." bg="paper">
+<Layout
+  title={`Prenota un tavolo in pizzeria ad Aversa · ${site.name}`}
+  description="Prenota un tavolo da Aldo Prestera Pizzeria ad Aversa: scegli il giorno, l'orario di arrivo e quante persone siete. Aldo conferma la richiesta."
+  bg="paper"
+>
   <ReserveApp client:load logo={logo} phone={site.phone} phoneHref={site.phoneHref} />
 </Layout>

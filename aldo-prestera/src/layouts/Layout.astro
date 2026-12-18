@@ -3,6 +3,7 @@ import { getImage } from 'astro:assets';
 import '../styles/global.css';
 import logo from '../assets/logo-aldo-prestera.png';
 import { site } from '../data/site';
+import { restaurantJsonLd } from '../lib/seo';
 
 interface Props {
   title?: string;
@@ -11,17 +12,21 @@ interface Props {
   bg?: 'ink' | 'paper';
   /** Pagine private (attesa ordine, gestione): fuori dai motori di ricerca */
   noindex?: boolean;
+  /** Dati strutturati della pizzeria (schema.org): solo nella home */
+  schema?: boolean;
 }
 
 const {
-  title = `${site.name} · Ordina la pizza online`,
-  description = 'Pizzeria con asporto e consegna a domicilio. Scegli dal menù e l’orario, paghi alla consegna.',
+  title = `${site.name} · Pizzeria ad Aversa: asporto, consegna e tavoli`,
+  description = `Pizzeria ad Aversa in ${site.address.street}. Ordina online la pizza per asporto o consegna a domicilio, prenota un tavolo, paghi in contanti.`,
   bg = 'ink',
   noindex = false,
+  schema = false,
 } = Astro.props;
 
 const favicon = await getImage({ src: logo, width: 64, format: 'png' });
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const jsonLd = schema ? JSON.stringify(restaurantJsonLd(Astro.site!.origin)) : null;
 ---
 
 <!doctype html>
@@ -38,6 +43,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:locale" content="it_IT" />
+    <meta property="og:site_name" content={site.name} />
+    {!noindex && <meta property="og:url" content={canonical} />}
+    {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
   </head>
   <body class:list={[bg === 'paper' && 'bg-paper']}>
     <slot />

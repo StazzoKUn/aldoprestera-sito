@@ -30,7 +30,11 @@ const [logo1, logo2, logoLg] = await Promise.all([
 const logo = { src: logo1.src, srcset: `${logo1.src} 1x, ${logo2.src} 2x`, large: logoLg.src };
 ---
 
-<Layout title={`Ordina online · ${site.name}`} bg="paper">
+<Layout
+  title={`Ordina pizza online ad Aversa, asporto e consegna · ${site.name}`}
+  description="Il menù di Aldo Prestera Pizzeria ad Aversa: pizze classiche e speciali, senza glutine, calzoni, saltimbocca e fritti. Ordina online per asporto o consegna a domicilio."
+  bg="paper"
+>
   {menuError ? (
     <main class="o-closed" style="padding:48px 24px;max-width:560px;margin:0 auto">
       <h1>Menù non disponibile</h1>

@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /gestione
+Disallow: /api/
+Disallow: /ordine/
+Disallow: /prenotazione/
+
+Sitemap: https://aldoprestera.it/sitemap.xml
