@@ -1,7 +1,6 @@
 ---
 import { Image } from 'astro:assets';
 import { featured } from '../data/menu';
-import { eur } from '../lib/format';
 import { menuImage } from '../lib/images';
 ---
 
@@ -30,10 +29,7 @@ import { menuImage } from '../lib/images';
               />
             )}
             <div class="body">
-              <div class="row">
-                <h3>{p.name}</h3>
-                <span class="price">{eur(p.price)}</span>
-              </div>
+              <h3>{p.name}</h3>
               <p>{p.desc}</p>
             </div>
           </li>
@@ -104,22 +100,10 @@ import { menuImage } from '../lib/images';
     flex-direction: column;
     gap: 18px;
   }
-  .row {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 12px;
-  }
   h3 {
     font-style: normal;
     font-size: 32px;
     font-weight: 600;
-  }
-  .price {
-    font-size: 18px;
-    font-weight: 500;
-    color: var(--red);
-    white-space: nowrap;
   }
   p {
     margin: 0;
@@ -165,14 +149,8 @@ import { menuImage } from '../lib/images';
       gap: 4px;
       min-width: 0;
     }
-    .row {
-      gap: 8px;
-    }
     h3 {
       font-size: 24px;
-    }
-    .price {
-      font-size: 15px;
     }
     p {
       font-size: 13px;
