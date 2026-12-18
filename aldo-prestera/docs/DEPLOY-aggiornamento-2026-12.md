@@ -12,7 +12,8 @@ Per la prima installazione vale `DEPLOY-plesk.md`; questa guida è per un'instal
 | Prenotazioni | Tabelle e API per prenotare un tavolo; pagina `/prenota`, pagina di attesa `/prenotazione/<codice>`, link «Prenota» nel menu del sito e di `/ordina`. Email al cliente a ogni decisione. |
 | Pannello `/gestione` | Voci **Prenotazioni** (conferma, rifiuta con motivo, annulla, promemoria tavolo) e **Orari** (impostazioni generali, settimana standard, eccezioni a calendario con i festivi italiani). |
 | Orari prenotabili | Li imposta Aldo dal pannello (nel DB). L'API è l'unica fonte e rifiuta gli orari fuori regola. `reservationHours` in `site.ts` non esiste più. |
-| Menù | Listino pizze, fritti, bevande, birre e vini del 09/12 (PDF di Aldo); ingredienti per tutte le pizze (foto e PDF); «Zucca a modo mio»; Nutella e pizze al metro con descrizione. I prodotti usciti dal listino vengono **disattivati**, mai cancellati. |
+| Home e SEO | Prezzi tolti dalle pizze in evidenza della home; titoli e descrizioni con «Aversa» per home, `/ordina`, `/prenota`; dati strutturati `Restaurant`; `robots.txt` e `sitemap.xml`. |
+| Menù | Margherita 5 € e Marinara 4 € (19/12). Listino pizze, fritti, bevande, birre e vini del 09/12 (PDF di Aldo); ingredienti per tutte le pizze (foto e PDF); «Zucca a modo mio»; Nutella e pizze al metro con descrizione. I prodotti usciti dal listino vengono **disattivati**, mai cancellati. |
 
 ## Migration da applicare (database)
 
@@ -41,7 +42,12 @@ ORDINI_API_URL= ORDINI_API_TOKEN= SMTP_HOST= SMTP_PORT= SMTP_USER= SMTP_PASS= OR
 python scripts/pack-plesk.py
 ```
 
-Escono `aldo-prestera/deploy/aldo-prestera-sito.zip` e `ordini-api.zip`. Controlla che lo script stampi `integrità: ok` e `backslash: 0`.
+Escono due pacchetti in `aldo-prestera/deploy/`:
+
+- [aldo-prestera-sito.zip](../deploy/aldo-prestera-sito.zip): il sito (contiene `dist`).
+- [ordini-api.zip](../deploy/ordini-api.zip): l'API (sorgenti, `prisma` con le migration, script del menù).
+
+I collegamenti puntano ai file di quella cartella, ma finché non rifai i pacchetti con i comandi sopra contengono la versione **vecchia** (27/11/2026). Controlla che lo script stampi `integrità: ok` e `backslash: 0`.
 
 Prima, in `ordini-api`: `npm run typecheck` deve passare. Nel sito `npm run build` include già `astro check`.
 
@@ -49,12 +55,12 @@ QR: `public/qr/` finisce nel pacchetto del sito e diventa pubblico su `https://a
 
 ## 2. API (prima l'API, poi il sito)
 
-1. Carica `ordini-api.zip` nella cartella dell'app API ed estrailo sovrascrivendo. **Non toccare `.env`.**
+1. Carica [ordini-api.zip](../deploy/ordini-api.zip) nella cartella dell'app API ed estrailo sovrascrivendo. **Non toccare `.env`.**
 2. Node.js → **NPM install**.
 3. «Run script» (nel campo **non** scrivere `npm`: lo aggiunge Plesk), uno alla volta, controllando che ognuno finisca senza errori:
    1. `run prisma:generate`
    2. `run build`
-   3. `run db:deploy` → deve elencare le due migration sopra.
+   3. `run db:deploy` → applica le migration mancanti. Se una delle due è già nel database (es. quella delle prenotazioni), non viene riapplicata: va bene così, l'importante è «All migrations have been successfully applied».
 4. **Restart App**.
 5. Apri `https://api.aldoprestera.it/health`: deve rispondere senza errori.
 
@@ -66,7 +72,7 @@ Se `db:deploy` dà errore: fermati, non riavviare, non caricare il sito, conserv
 Lo script confronta il DB con `prisma/seed/prodotti-aldo-prestera.ts` (identifica i prodotti per SKU: categoria + nome).
 
 1. **Prova, non scrive nulla**: `run db:menu-aggiorna`. Leggi l'elenco: prezzi cambiati, nuovi, disattivati.
-2. Controlla che i **disattivati** siano solo prodotti usciti dal listino. Se vedi prodotti che Aldo vende ancora, fermati.
+2. Controlla che i **disattivati** siano solo prodotti usciti dal listino. Se vedi prodotti che Aldo vende ancora, fermati. La prova **non elenca le descrizioni** (ingredienti) che cambiano: `--applica` le aggiorna comunque, e sono modifiche volute. Prezzi da aspettarsi (19/12): Margherita 4→5 e Marinara 5→4, più le due versioni senza glutine.
 3. **Applica**: `run db:menu-aggiorna -- --applica`.
 4. Il sito rilegge il menù ogni 60 secondi: nessun deploy del sito per il solo menù.
 
@@ -76,9 +82,11 @@ Se il menù era già stato aggiornato in parte (pizze del 09/12), la prova mostr
 ## 4. Sito
 
 1. In File Manager rinomina la cartella `dist` attuale in `dist-old`.
-2. Carica `aldo-prestera-sito.zip` nella cartella dell'app sito ed estrailo sovrascrivendo. Non toccare `.data/` né le variabili.
+2. Carica [aldo-prestera-sito.zip](../deploy/aldo-prestera-sito.zip) nella cartella dell'app sito ed estrailo sovrascrivendo. Non toccare `.data/` né le variabili.
 3. Node.js → **NPM install**.
-4. File di avvio: `app.cjs`. **Restart App**.
+4. File di avvio: `app.cjs`. **Restart App** (obbligatorio: senza riavvio `/ordina` e `/prenota` danno errore 500 finché non si riavvia).
+
+Dopo il deploy: invia `https://aldoprestera.it/sitemap.xml` in Google Search Console e controlla che la scheda Google Business Profile abbia gli stessi dati del sito (indirizzo, telefono, orari).
 
 ## 5. Prova online
 
