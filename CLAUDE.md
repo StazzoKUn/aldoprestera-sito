@@ -64,13 +64,13 @@ npm run dev             # http://localhost:3000
 
 Altri script: `npm run typecheck`, `npm run db:studio` (Prisma Studio), `npm run build` / `npm start`.
 
-## Prenotazione tavoli (implementata in locale il 2026-11-25, non ancora in produzione)
+## Prenotazione tavoli (implementata il 2026-11-25; online: il dump di produzione del 2026-12-16 ha già le migration di prenotazioni e orari)
 
 Decisioni del 2026-11-25. Fatta **prima di Stripe** (l'integrazione Stripe è sospesa). Unica fonte per questa funzione: non creare altri documenti di progetto.
 
 **Su un altro PC dopo `git pull`**: serve una migration nuova (tabella `prenotazione`): in `ordini-api` esegui `npm run prisma:generate` e `npm run db:migrate`, poi riavvia API e sito. Nessuna nuova variabile `.env`.
 
-**Su un altro PC dopo `git pull` (orari prenotazioni, 2026-12-10)**: altra migration (`20261210100000_orari_prenotazioni`, crea impostazioni, orari settimanali ed eccezioni con la settimana di partenza): in `ordini-api` `npm run prisma:generate` e `npm run db:migrate`, poi riavvia API e sito. Nessuna nuova variabile `.env`. Il pannello `/gestione` → «Orari» è in locale, non ancora in produzione. **Aperto**: l'intervallo tra gli arrivi ha un valore generale e un override «Ogni» per turno; Aldo ha osservato che con la regola «decide sempre lui» serve poco. Proposta in attesa di risposta: tenere solo il valore generale («Orari proposti ogni (minuti)», serve solo a costruire l'elenco) e togliere «Ogni» dai turni (UI; la colonna può restare nel DB). La cartella `ordini-api/backup-menu-2026-12-09/` (dump del DB) non è nella repo: resta sul PC portatile.
+**Su un altro PC dopo `git pull` (orari prenotazioni, 2026-12-10)**: altra migration (`20261210100000_orari_prenotazioni`, crea impostazioni, orari settimanali ed eccezioni con la settimana di partenza): in `ordini-api` `npm run prisma:generate` e `npm run db:migrate`, poi riavvia API e sito. Nessuna nuova variabile `.env`. **Aperto**: l'intervallo tra gli arrivi ha un valore generale e un override «Ogni» per turno; Aldo ha osservato che con la regola «decide sempre lui» serve poco. Proposta in attesa di risposta: tenere solo il valore generale («Orari proposti ogni (minuti)», serve solo a costruire l'elenco) e togliere «Ogni» dai turni (UI; la colonna può restare nel DB). La cartella `ordini-api/backup-menu-2026-12-09/` (dump del DB) non è nella repo: resta sul PC portatile.
 
 **Principi**
 - **Nessuna tabella dei tavoli**: la sala è variabile (due tavoli da 4 diventano uno da 8). La prenotazione dice solo **quante persone** e **a che ora arrivano**.
@@ -110,13 +110,13 @@ Decisioni del 2026-11-25. Fatta **prima di Stripe** (l'integrazione Stripe è so
 
 **Fuori ambito per ora**: Stripe, annullamento da parte del cliente, storico delle prenotazioni, avviso ad Aldo per le nuove richieste, deploy su Plesk; si iniziano solo su richiesta esplicita. La modifica di `schema.prisma` e la migration vanno confermate prima.
 
-## Aggiornare il menù (pizze in produzione il 2026-12-09; fritti e bevande pronti in locale, da applicare)
+## Aggiornare il menù (listino del 2026-12-09 già in produzione, fritti e bevande compresi)
 
 Fonte unica del menù: `ordini-api/prisma/seed/prodotti-aldo-prestera.ts`. Listino del 2026-12-09 (PDF di Aldo): pizze, focaccia e Nutella con i nuovi prezzi, **senza ingredienti** (il PDF non li ha: si aggiungono nel seed quando arrivano e si rilancia lo script). Senza glutine generate dal seed allo stesso prezzo (non per calzoni, metro, focaccia, Nutella). Saltimbocca e pizze al metro invariati (non erano nei PDF). Il 2026-12-09 sono arrivati anche i PDF di frittura (14 voci) e bevande (6 bibite/acqua, 9 birre, 4 vini): stesse regole (solo la nuova lista, nessuna descrizione, il resto disattivato), IVA invariata (10% fritti, 22% bevande).
 
 Per aggiornare un DB già popolato (`db:menu` serve solo a tabella vuota): `npm run db:menu-aggiorna` fa una **prova** (non scrive), `npm run db:menu-aggiorna -- --applica` applica. Identifica i prodotti per SKU, aggiorna prezzo/IVA/descrizione, crea i nuovi, **disattiva** (mai cancella) quelli usciti dal seed. Su Plesk si carica solo seed, `scripts/menu-aggiorna.ts` e `package.json` nell'app API; nel campo «Run script» NON si scrive `npm` (lo aggiunge Plesk): `run db:menu-aggiorna -- --applica`. Prima di applicare: backup della tabella `prodotto` da phpMyAdmin. Il sito rilegge il menù ogni 60 s, nessun deploy del sito.
 
-## Sconti sui prodotti (database, API, pannello e prezzo barrato in `/ordina` fatti il 2026-12-16; manca l'avviso se il prezzo cambia mentre si ordina)
+## Sconti sui prodotti (online dal 2026-12-16; manca l'avviso se il prezzo cambia mentre si ordina)
 
 Richiesta di Aldo: mettere in sconto i prodotti. Decisioni del 2026-12-16:
 - Sconto **sul prodotto** (nessuna tabella promozioni): `sconto_tipo` (`prezzo` = prezzo finale in euro, `percentuale`), `sconto_valore`, `sconto_dal`, `sconto_al` (giorni di Roma, compresi, facoltativi). `prezzo` resta il listino e `db:menu-aggiorna` non tocca gli sconti.
@@ -129,7 +129,7 @@ Richiesta di Aldo: mettere in sconto i prodotti. Decisioni del 2026-12-16:
 
 **Modifiche del 2026-12-16 dopo la prova**: pagina Sconti centrata, con le categorie a lato su computer (menù a tendina su telefono) e i prodotti della sola categoria scelta; la ricerca sta sopra l'elenco e «In sconto» è l'ultima voce, in rosso (niente più pillole Tutti / Con sconto) (scelta dell'utente dopo aver scartato le colonne affiancate); sotto 768 px le sezioni di `/gestione` sono in un menù a hamburger; in home la sezione «Vieni a cena da noi» (`components/ReserveSection.astro`) porta a `/prenota`.
 
-**Da fare**: prezzo barrato in `/ordina` usando `prezzo_finale`, con avviso se il prezzo cambia mentre si ordina. **Non pubblicare l'API con sconti impostati prima del sito**: il sito mostrerebbe il listino e l'ordine avrebbe il prezzo scontato. La sezione «Le nostre pizze» della home usa prezzi fissi in `src/data/menu.ts`, già diversi dal listino.
+**Online dal 2026-12-16** (sito e API aggiornati, sconti provati in produzione). **Da fare**: avviso se lo sconto cambia o scade mentre il cliente sta ordinando (oggi l'ordine prende il prezzo valido all'invio). In produzione il menù si aggiorna entro 60 s dalla modifica (cache del sito). La sezione «Le nostre pizze» della home usa prezzi fissi in `src/data/menu.ts`, già diversi dal listino.
 
 **Aperto (da chiedere ad Aldo)**: serve anche "2x1" o "pizza + bibita"? (cambierebbe il modello).
 
