@@ -10,6 +10,17 @@ Tre pezzi, tutti sullo stesso Plesk:
 
 Il bot WhatsApp (`whatsapp-bot/`) **non** si installa su Plesk (serve Chromium e un telefono collegato): senza di lui le comande partono comunque via email.
 
+## Rilascio del 2026-12-19 (piccolo: prezzi, home e SEO)
+
+Dopo quello del 16/12. **Cosa va online**: Margherita 5 € e Marinara 4 € (con le due senza glutine); home senza prezzi sulle pizze in evidenza; titoli e descrizioni con «Aversa», dati strutturati `Restaurant`, `robots.txt` e `sitemap.xml`; link «Ordina online» e «Prenota un tavolo» nel footer. **Nessuna migration, nessuna variabile nuova.**
+
+1. Pacchetti: come nella sezione sotto (`npm run build` con le variabili vuote, poi `python scripts/pack-plesk.py`).
+2. **API**: carica `ordini-api.zip`, **NPM install**, `run prisma:generate`, `run build`, **Restart App**, `/health`. (Serve solo per il seed nuovo: i prezzi non cambiano nel DB finché non fai il punto 3.)
+3. **Menù**: `run db:menu-aggiorna` (prova). Devono risultare **solo 4 prezzi cambiati**: Margherita 4→5, Marinara 5→4 e le due senza glutine; nessun nuovo, nessun disattivato. Se è così: `run db:menu-aggiorna -- --applica`. Se vedi altro, fermati.
+4. **Sito**: elimina `dist` (non `.data/` né `.env`), carica ed estrai `aldo-prestera-sito.zip`, **NPM install**, poi **Restart App** (senza riavvio `/ordina` e `/prenota` danno 500).
+5. Prove: la home non mostra prezzi sulle tre pizze; `/ordina` mostra Margherita 5,00 e Marinara 4,00; `https://aldoprestera.it/robots.txt` e `/sitemap.xml` rispondono; vista sorgente della home con `application/ld+json`.
+6. Poi: invia `https://aldoprestera.it/sitemap.xml` in Google Search Console e allinea la scheda Google Business Profile (indirizzo, telefono, orari).
+
 ## Rilascio del 2026-12-16 (aggiornamento del sito già online)
 
 Questa sezione è per l'aggiornamento; le sezioni numerate più sotto servono per un'installazione da zero.
