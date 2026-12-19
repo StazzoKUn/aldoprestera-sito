@@ -3,6 +3,9 @@ node_modules/
 dist/
 .astro/
 /aldo-prestera/deploy/*.zip
+# Pacchetti per Plesk e backup (i dump del DB contengono dati dei clienti)
+/deploy/
+/backup/
 /ordini-api/src/generated/prisma
 
 # Segreti: restano solo in locale (copiare da .env.example)

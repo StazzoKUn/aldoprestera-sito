@@ -10,6 +10,72 @@ Tre pezzi, tutti sullo stesso Plesk:
 
 Il bot WhatsApp (`whatsapp-bot/`) **non** si installa su Plesk (serve Chromium e un telefono collegato): senza di lui le comande partono comunque via email.
 
+## Rilascio del 2026-12-16 (aggiornamento del sito già online)
+
+Questa sezione è per l'aggiornamento; le sezioni numerate più sotto servono per un'installazione da zero.
+
+**Cosa va online** (rispetto al primo deploy del 2026-11-12): prenotazione tavoli (`/prenota`, sezione in home, pannello), orari prenotabili impostati da Aldo, sconti (pannello, `/ordina`, comanda), nuovi listini di fritti e bevande, menù a hamburger nel pannello.
+
+### Prima di iniziare
+
+- [x] **Email (SMTP)**: variabili del sito impostate (confermato il 2026-12-16).
+- [ ] **Orario tranquillo**: aggiorna quando nessuno sta ordinando, perché le app si riavviano e per qualche minuto il sito non risponde. La mattina, prima delle 12:00, va bene.
+- [x] **Backup del database** (phpMyAdmin → `aldop` → Esporta) in `backup/<data>/db/`.
+- [x] **Copia delle cartelle** `/ordini-api-app` e `/sito-app` in `backup/<data>/plesk/`.
+
+`backup/` e `deploy/` stanno nella radice della repo e **non** vanno su git (il dump contiene dati dei clienti).
+
+### 1. Pacchetti (sul PC di sviluppo)
+
+```bash
+cd aldo-prestera
+npm run build
+python scripts/pack-plesk.py
+```
+
+In `deploy/<data>/` (radice della repo): `ordini-api.zip` e `aldo-prestera-sito.zip`.
+
+### 2. Prima l'API (`/ordini-api-app`)
+
+Va aggiornata **prima del sito**: il sito nuovo ha bisogno delle route nuove, quello vecchio funziona anche con l'API nuova.
+
+1. Carica `ordini-api.zip` ed estrailo sovrascrivendo. Non toccare `.env` e le variabili.
+2. **NPM install**.
+3. Da «Run script», uno alla volta (nel campo **non** si scrive `npm`, lo aggiunge Plesk):
+   - `run prisma:generate`
+   - `run build`
+   - `run db:deploy` — applica le migration mancanti. Dal dump del 2026-12-16 risultano già applicate fino a `20261210100000_orari_prenotazioni`: è attesa solo `20261216100013_sconti_prodotto`, che aggiunge solo colonne.
+4. **Restart App**, poi apri `https://api.aldoprestera.it/health`.
+
+### 3. Menù: **saltare**
+
+**Non lanciare `db:menu-aggiorna -- --applica`.** Dal dump del 2026-12-16 il menù online ha già prezzi e prodotti giusti, e in più ha 55 descrizioni (ingredienti) e la pizza «Zucca a modo mio» che nel seed non ci sono: applicando andrebbero persi. La prova del comando **non elenca** le descrizioni che cambierebbe.
+
+### 4. Poi il sito (`/sito-app`)
+
+1. Elimina la cartella `dist` (**non** `.data/` né `.env`).
+2. Carica ed estrai `aldo-prestera-sito.zip`.
+3. **NPM install**, poi **Restart App**.
+
+### 5. Prove sul sito vero
+
+- [ ] Home: la fascia «Vieni a cena da noi» porta a `/prenota`.
+- [ ] `/gestione` → **Orari**: controllare con Aldo settimana, intervallo e anticipo **prima** di annunciare le prenotazioni (la migration carica la settimana di partenza).
+- [ ] Prenotazione di prova: compare nel pannello, si conferma, arriva l'email.
+- [ ] `/gestione` → **Sconti**: sconta un prodotto, controlla su `/ordina` il prezzo rosso col listino barrato (il menù si aggiorna entro 60 secondi), poi togli lo sconto.
+- [ ] Ordine di prova con un prodotto scontato: la comanda mostra listino, prezzo pagato e sconto. Poi rifiutalo o annullalo.
+- [ ] Pannello sul telefono di Aldo: suono, schermo acceso, menù a hamburger.
+
+### Se qualcosa va storto
+
+Rimetti le copie delle due cartelle e riavvia le app (nell'API: `run prisma:generate`, `run build`). Il database può restare com'è: le modifiche sono solo aggiunte e il codice vecchio le ignora. Il backup serve se si è rovinato il menù (tabella `prodotto`).
+
+### Limiti noti di questa versione
+
+- La sezione «Le nostre pizze» in home ha prezzi fissi (`src/data/menu.ts`), diversi dal listino, e non mostra gli sconti.
+- Se uno sconto cambia o scade mentre un cliente sta ordinando, non c'è un avviso: l'ordine prende il prezzo valido al momento dell'invio.
+- I motivi di rifiuto delle prenotazioni e il testo della fascia in home sono da confermare con Aldo.
+
 ## 1. Preparare i pacchetti (sul PC di sviluppo)
 
 ```bash
@@ -18,7 +84,7 @@ npm run build
 python scripts/pack-plesk.py
 ```
 
-Crea in `aldo-prestera/deploy/`:
+Crea in `deploy/<data>/` (radice della repo):
 - `aldo-prestera-sito.zip` (`dist/` + `package.json` + lockfile)
 - `ordini-api.zip` (sorgenti, `prisma/`, `scripts/`, `package.json` + lockfile)
 

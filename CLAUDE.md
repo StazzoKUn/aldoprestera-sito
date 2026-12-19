@@ -64,13 +64,13 @@ npm run dev             # http://localhost:3000
 
 Altri script: `npm run typecheck`, `npm run db:studio` (Prisma Studio), `npm run build` / `npm start`.
 
-## Prenotazione tavoli (implementata in locale il 2026-11-25, non ancora in produzione)
+## Prenotazione tavoli (implementata il 2026-11-25; online: il dump di produzione del 2026-12-16 ha già le migration di prenotazioni e orari)
 
 Decisioni del 2026-11-25. Fatta **prima di Stripe** (l'integrazione Stripe è sospesa). Unica fonte per questa funzione: non creare altri documenti di progetto.
 
 **Su un altro PC dopo `git pull`**: serve una migration nuova (tabella `prenotazione`): in `ordini-api` esegui `npm run prisma:generate` e `npm run db:migrate`, poi riavvia API e sito. Nessuna nuova variabile `.env`.
 
-**Su un altro PC dopo `git pull` (orari prenotazioni, 2026-12-10)**: altra migration (`20261210100000_orari_prenotazioni`, crea impostazioni, orari settimanali ed eccezioni con la settimana di partenza): in `ordini-api` `npm run prisma:generate` e `npm run db:migrate`, poi riavvia API e sito. Nessuna nuova variabile `.env`. Il pannello `/gestione` → «Orari» è in locale, non ancora in produzione. **Deciso il 2026-12-11**: l'intervallo «Ogni» per turno **resta** (valore generale più override facoltativo per turno). Guida al deploy di tutti gli aggiornamenti di dicembre: `aldo-prestera/docs/DEPLOY-aggiornamento-2026-12.md` (deploy in attesa, forse insieme al gioco «offline» di Aldo). La cartella `ordini-api/backup-menu-2026-12-09/` (dump del DB) non è nella repo: resta sul PC portatile.
+**Su un altro PC dopo `git pull` (orari prenotazioni, 2026-12-10)**: altra migration (`20261210100000_orari_prenotazioni`, crea impostazioni, orari settimanali ed eccezioni con la settimana di partenza): in `ordini-api` `npm run prisma:generate` e `npm run db:migrate`, poi riavvia API e sito. Nessuna nuova variabile `.env`. **Deciso il 2026-12-11**: l'intervallo «Ogni» per turno **resta** (valore generale più override facoltativo per turno). La cartella `ordini-api/backup-menu-2026-12-09/` (dump del DB) non è nella repo: resta sul PC portatile.
 
 **Principi**
 - **Nessuna tabella dei tavoli**: la sala è variabile (due tavoli da 4 diventano uno da 8). La prenotazione dice solo **quante persone** e **a che ora arrivano**.
@@ -110,11 +110,34 @@ Decisioni del 2026-11-25. Fatta **prima di Stripe** (l'integrazione Stripe è so
 
 **Fuori ambito per ora**: Stripe, annullamento da parte del cliente, storico delle prenotazioni, avviso ad Aldo per le nuove richieste, deploy su Plesk; si iniziano solo su richiesta esplicita. La modifica di `schema.prisma` e la migration vanno confermate prima.
 
-## Aggiornare il menù (pizze in produzione il 2026-12-09; fritti e bevande pronti in locale, da applicare)
+## Aggiornare il menù (listino del 2026-12-09 già in produzione, fritti e bevande compresi)
 
 Fonte unica del menù: `ordini-api/prisma/seed/prodotti-aldo-prestera.ts`. Listino del 2026-12-09 (PDF di Aldo): pizze, focaccia e Nutella con i nuovi prezzi, **senza ingredienti** (il PDF non li ha: si aggiungono nel seed quando arrivano e si rilancia lo script). Senza glutine generate dal seed allo stesso prezzo (non per calzoni, metro, focaccia, Nutella). Saltimbocca e pizze al metro invariati (non erano nei PDF). Il 2026-12-09 sono arrivati anche i PDF di frittura (14 voci) e bevande (6 bibite/acqua, 9 birre, 4 vini): stesse regole (solo la nuova lista, nessuna descrizione, il resto disattivato), IVA invariata (10% fritti, 22% bevande).
 
 Per aggiornare un DB già popolato (`db:menu` serve solo a tabella vuota): `npm run db:menu-aggiorna` fa una **prova** (non scrive), `npm run db:menu-aggiorna -- --applica` applica. Identifica i prodotti per SKU, aggiorna prezzo/IVA/descrizione, crea i nuovi, **disattiva** (mai cancella) quelli usciti dal seed. Su Plesk si carica solo seed, `scripts/menu-aggiorna.ts` e `package.json` nell'app API; nel campo «Run script» NON si scrive `npm` (lo aggiunge Plesk): `run db:menu-aggiorna -- --applica`. Prima di applicare: backup della tabella `prodotto` da phpMyAdmin. Il sito rilegge il menù ogni 60 s, nessun deploy del sito.
+
+## Sconti sui prodotti (online dal 2026-12-16; manca l'avviso se il prezzo cambia mentre si ordina)
+
+Richiesta di Aldo: mettere in sconto i prodotti. Decisioni del 2026-12-16:
+- Sconto **sul prodotto** (nessuna tabella promozioni): `sconto_tipo` (`prezzo` = prezzo finale in euro, `percentuale`), `sconto_valore`, `sconto_dal`, `sconto_al` (giorni di Roma, compresi, facoltativi). `prezzo` resta il listino e `db:menu-aggiorna` non tocca gli sconti.
+- Il prezzo di vendita si calcola **solo** in `ordini-api/src/modules/prodotti/sconto.logica.ts`: percentuale arrotondata ai 10 centesimi per difetto; prezzo fisso non sotto il listino = ignorato.
+- API: `GET /prodotti` aggiunge `in_sconto` e `prezzo_finale`; `GET /gestione/prodotti` e `PUT /gestione/prodotti/sconti` (`{prodotto_ids, sconto: {tipo, valore, dal?, al?} | null}`, tutto o niente). Gli ordini usano il prezzo scontato di oggi e salvano il listino in `riga_ordine.prezzo_listino` (vuoto se non scontato).
+
+**Su un altro PC dopo `git pull`**: migration `20261216100013_sconti_prodotto`: `npm run prisma:generate` e `npm run db:migrate` in `ordini-api`, poi riavvia API e sito.
+
+**Pannello fatto**: quarta voce «Sconti» in `/gestione` (`components/gestione/ScontiView.tsx`, `GET|POST /api/gestione/sconti`): ricerca, selezione multipla, percentuale o prezzo finale con date, anteprima, spunta (già attiva) per la versione senza glutine, «Togli sconto». Provato a 375 px; non provati date future/scadute dall'interfaccia né un telefono vero.
+
+**Modifiche del 2026-12-16 dopo la prova**: pagina Sconti centrata, con le categorie a lato su computer (menù a tendina su telefono) e i prodotti della sola categoria scelta; la ricerca sta sopra l'elenco e «In sconto» è l'ultima voce, in rosso (niente più pillole Tutti / Con sconto) (scelta dell'utente dopo aver scartato le colonne affiancate); sotto 768 px le sezioni di `/gestione` sono in un menù a hamburger; in home la sezione «Vieni a cena da noi» (`components/ReserveSection.astro`) porta a `/prenota`.
+
+**Online dal 2026-12-16** (sito e API aggiornati, sconti provati in produzione). **Da fare**: avviso se lo sconto cambia o scade mentre il cliente sta ordinando (oggi l'ordine prende il prezzo valido all'invio). In produzione il menù si aggiorna entro 60 s dalla modifica (cache del sito). In home le pizze in evidenza (`Featured.astro`) non mostrano più il prezzo (2026-12-19): il prezzo si vede solo in `/ordina`.
+
+**Aperto (da chiedere ad Aldo)**: serve anche "2x1" o "pizza + bibita"? (cambierebbe il modello).
+
+## Deploy su Plesk
+
+Procedura in `aldo-prestera/docs/DEPLOY-plesk.md`. **I pacchetti li genera Claude**, senza chiedere all'utente di farlo: `npm run build` nel sito e `python scripts/pack-plesk.py`, che li mette in `deploy/<data>/`. I backup (dump del DB e copie delle app di Plesk) vanno in `backup/<data>/db/` e `backup/<data>/plesk/`. `deploy/` e `backup/` non vanno su git.
+
+> **Attenzione**: la prova di `db:menu-aggiorna` **non elenca** le descrizioni (ingredienti) che cambierebbe. Il 2026-12-16 il menù online era più avanti del seed (55 descrizioni, «Zucca a modo mio»); dal 2026-12-19 il seed le contiene (ingredienti di foto e PDF di Aldo, «Zucca a modo mio») ed è di nuovo la fonte unica. Prima di `--applica` controlla comunque che la prova mostri solo le differenze attese (19/12: Margherita 5 € e Marinara 4 €, più le due senza glutine).
 
 ## Lavorare su due PC
 

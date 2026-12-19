@@ -44,6 +44,12 @@ enum StatoPrenotazione {
   annullata
 }
 
+// Sconto su un prodotto: "prezzo" = prezzo finale in euro, "percentuale" = % sul listino.
+enum TipoSconto {
+  prezzo
+  percentuale
+}
+
 model Cliente {
   id                 BigInt   @id @default(autoincrement())
   email              String   @unique @db.VarChar(255)
@@ -85,15 +91,21 @@ model Indirizzo {
 }
 
 model Prodotto {
-  id           BigInt   @id @default(autoincrement())
-  sku          String   @unique @db.VarChar(64)
-  nome         String   @db.VarChar(200)
-  descrizione  String?  @db.Text
-  prezzo       Decimal  @db.Decimal(10, 2) // IVA inclusa
-  valuta       String   @default("EUR") @db.Char(3) // ISO 4217
-  aliquota_iva Decimal  @db.Decimal(5, 2) // es. 22.00
-  attivo       Boolean  @default(true)
-  creato_il    DateTime @default(now()) @db.DateTime(3)
+  id            BigInt      @id @default(autoincrement())
+  sku           String      @unique @db.VarChar(64)
+  nome          String      @db.VarChar(200)
+  descrizione   String?     @db.Text
+  prezzo        Decimal     @db.Decimal(10, 2) // IVA inclusa
+  valuta        String      @default("EUR") @db.Char(3) // ISO 4217
+  aliquota_iva  Decimal     @db.Decimal(5, 2) // es. 22.00
+  attivo        Boolean     @default(true)
+  creato_il     DateTime    @default(now()) @db.DateTime(3)
+  // Sconto facoltativo (calcolo in src/modules/prodotti/sconto.logica.ts). `prezzo` resta il listino.
+  // tipo e valore sono entrambi vuoti (nessuno sconto) o entrambi compilati.
+  sconto_tipo   TipoSconto?
+  sconto_valore Decimal?    @db.Decimal(10, 2) // euro oppure percentuale, secondo il tipo
+  sconto_dal    DateTime?   @db.Date // giorno di Roma; vuoto = da subito
+  sconto_al     DateTime?   @db.Date // ultimo giorno compreso; vuoto = finché non si toglie
 
   righe RigaOrdine[]
 
@@ -150,15 +162,16 @@ model Ordine {
 }
 
 model RigaOrdine {
-  id              BigInt  @id @default(autoincrement())
+  id              BigInt   @id @default(autoincrement())
   ordine_id       BigInt
   prodotto_id     BigInt
-  nome_prodotto   String  @db.VarChar(200) // snapshot
-  sku             String  @db.VarChar(64) // snapshot
+  nome_prodotto   String   @db.VarChar(200) // snapshot
+  sku             String   @db.VarChar(64) // snapshot
   quantita        Int
-  prezzo_unitario Decimal @db.Decimal(10, 2) // snapshot, IVA inclusa
-  aliquota_iva    Decimal @db.Decimal(5, 2) // snapshot
-  totale_riga     Decimal @db.Decimal(10, 2)
+  prezzo_unitario Decimal  @db.Decimal(10, 2) // snapshot, IVA inclusa
+  aliquota_iva    Decimal  @db.Decimal(5, 2) // snapshot
+  prezzo_listino  Decimal? @db.Decimal(10, 2) // snapshot del listino, solo se la riga era scontata
+  totale_riga     Decimal  @db.Decimal(10, 2)
 
   // Le righe sono parte dell'ordine: se l'ordine sparisce, spariscono anche loro.
   ordine Ordine @relation(fields: [ordine_id], references: [id], onDelete: Cascade, onUpdate: Cascade)

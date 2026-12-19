@@ -72,6 +72,8 @@ interface Prodotto {
   nome: string;
   descrizione: string | null;
   prezzo: number;
+  in_sconto?: boolean;
+  prezzo_finale?: number;
 }
 
 // Categoria dal prefisso dello SKU (vedi ordini-api/prisma/seed/prodotti-aldo-prestera.ts).
@@ -121,6 +123,7 @@ export function groupMenu(prodotti: Prodotto[]): MenuCategory[] {
     const cat = bucket(prefix, GLUTEN_FREE.has(prefix) && second === 'SG');
     if (!cat) continue; // categoria sconosciuta: non ordinabile online finché non viene mappata qui
     const item: MenuItem = { id: p.id, name: p.nome, desc: p.descrizione ? capitalize(p.descrizione) : '', price: p.prezzo };
+    if (p.in_sconto && p.prezzo_finale !== undefined) Object.assign(item, { price: p.prezzo_finale, listPrice: p.prezzo });
     cat.items.push(item);
   }
 
@@ -129,7 +132,8 @@ export function groupMenu(prodotti: Prodotto[]): MenuCategory[] {
   return order.flatMap((id) => groups.get(id) ?? []);
 }
 
-const MENU_TTL_MS = 60_000;
+// In sviluppo niente cache: uno sconto o un prezzo cambiato si vede ricaricando la pagina
+const MENU_TTL_MS = import.meta.env.DEV ? 0 : 60_000;
 let menuCache: { at: number; menu: MenuCategory[] } | null = null;
 
 /** Menù dei prodotti attivi. In cache per 60 s; se l'API non risponde si usa l'ultima copia, se c'è. */

@@ -5,6 +5,7 @@ import type { Scheda } from '../../lib/gestione';
 import { api } from './api';
 import { Modal } from './Modal';
 import OrariView from './OrariView';
+import ScontiView from './ScontiView';
 import {
   CancelReservationModal,
   PrenotazioniColumns,
@@ -88,6 +89,8 @@ function OrderCard(p: {
   // Gli ordini chiusi si ripiegano per occupare meno spazio: restano visibili orario, nome e totale
   const closed = o.stato === 'consegnato' || o.stato === 'rifiutato' || o.stato === 'annullato';
   const [open, setOpen] = useState(false);
+  /** Quanto è stato tolto dal listino, in centesimi */
+  const sconto = o.righe.reduce((a, r) => (r.prezzo_listino != null ? a + cents(r.prezzo_listino) * r.quantita - cents(r.totale_riga) : a), 0);
   const folded = closed && !open;
   return (
     <article class={`g-card g-card--${o.stato}`} style={{ '--i': Math.min(p.i ?? 0, 8) }} aria-label={`Ordine ${o.numero_ordine}`}>
@@ -122,12 +125,24 @@ function OrderCard(p: {
       <ul class="g-card__items">
         {o.righe.map((r) => (
           <li key={r.id}>
-            <b>{r.quantita}×</b> {r.nome_prodotto}
+            <span>
+              <b>{r.quantita}×</b> {r.nome_prodotto}
+            </span>
+            <span class="g-card__prezzo">
+              {r.prezzo_listino != null && <s>{eur(r.prezzo_listino * r.quantita)}</s>}
+              <span class={r.prezzo_listino != null ? 'is-scontato' : undefined}>{eur(r.totale_riga)}</span>
+            </span>
           </li>
         ))}
       </ul>
       {o.note && <p class="g-card__notes">Note: {o.note}</p>}
 
+      {sconto > 0 && (
+        <div class="g-card__sconto">
+          <span>Sconto applicato</span>
+          <span>−{eur(sconto / 100)}</span>
+        </div>
+      )}
       <div class="g-card__total">
         <span>Totale{isC && o.costo_consegna > 0 ? ` (con consegna ${eur(o.costo_consegna)})` : ''}</span>
         <strong>{eur(o.totale)}</strong>
@@ -288,11 +303,13 @@ export default function Pannello({ userName, logo }: Props) {
   /** si incrementa a ogni aggiornamento: lo storico si ricarica insieme alle liste */
   const [tick, setTick] = useState(0);
   // Prenotazioni tavolo
-  const [area, setArea] = useState<'ordini' | 'prenotazioni' | 'orari'>('ordini');
+  const [area, setArea] = useState<'ordini' | 'prenotazioni' | 'orari' | 'sconti'>('ordini');
   const [prenLists, setPrenLists] = useState<PrenLists | null>(null);
   const [prenTab, setPrenTab] = useState<Tab>('da');
   const [prenRejecting, setPrenRejecting] = useState<PrenCard | null>(null);
   const [prenCanceling, setPrenCanceling] = useState<PrenCard | null>(null);
+  /** Menù delle sezioni aperto (solo sul telefono) */
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const audio = useRef<AudioContext | null>(null);
   const wake = useRef<{ release: () => Promise<void> } | null>(null);
@@ -528,7 +545,22 @@ export default function Pannello({ userName, logo }: Props) {
       </header>
       {!wakeOk && <p class="g-note">Lo schermo potrebbe spegnersi: impostalo su “sempre acceso” o tieni il telefono in carica.</p>}
 
-      <nav class="g-areas" aria-label="Sezione">
+      <nav
+        class={`g-areas${menuOpen ? ' is-open' : ''}`}
+        aria-label="Sezione"
+        onClick={(e) => (e.target as HTMLElement).closest('.g-areas__list button') && setMenuOpen(false)}
+        onKeyDown={(e) => e.key === 'Escape' && setMenuOpen(false)}
+      >
+        <button type="button" class="g-areas__toggle" aria-expanded={menuOpen} aria-controls="g-sezioni" onClick={() => setMenuOpen(!menuOpen)}>
+          <span class="g-areas__icona" aria-hidden="true" />
+          <span>{{ ordini: 'Ordini', prenotazioni: 'Prenotazioni', orari: 'Orari', sconti: 'Sconti' }[area]}</span>
+          {pending > 0 && (
+            <span class="g-badge g-badge--alert" aria-label={`${pending} da gestire`}>
+              {pending}
+            </span>
+          )}
+        </button>
+        <div class="g-areas__list" id="g-sezioni">
         <button class={area === 'ordini' ? 'is-active' : ''} aria-current={area === 'ordini' ? 'true' : undefined} onClick={() => setArea('ordini')}>
           Ordini
           <span class={`g-badge${pendingOrders > 0 ? ' g-badge--alert' : ''}`}>{pendingOrders}</span>
@@ -544,10 +576,16 @@ export default function Pannello({ userName, logo }: Props) {
         <button class={area === 'orari' ? 'is-active' : ''} aria-current={area === 'orari' ? 'true' : undefined} onClick={() => setArea('orari')}>
           Orari
         </button>
+        <button class={area === 'sconti' ? 'is-active' : ''} aria-current={area === 'sconti' ? 'true' : undefined} onClick={() => setArea('sconti')}>
+          Sconti
+        </button>
+        </div>
       </nav>
 
       {area === 'orari' ? (
         <OrariView say={say} />
+      ) : area === 'sconti' ? (
+        <ScontiView say={say} />
       ) : area === 'prenotazioni' ? (
         <>
           <nav class="g-tabs" aria-label="Liste prenotazioni">

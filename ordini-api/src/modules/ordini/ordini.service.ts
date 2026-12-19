@@ -6,6 +6,7 @@ import { Prisma, type StatoOrdine } from "../../generated/prisma/client.js";
 import { badRequest, conflict, notFound } from "../../lib/errors.js";
 import { arrotonda, IMPORTO_MASSIMO, somma } from "../../lib/money.js";
 import { paginated, toSkipTake } from "../../lib/pagination.js";
+import { prezzoScontato } from "../prodotti/sconto.logica.js";
 import { lockCliente } from "../clienti/clienti.service.js";
 import type { OrdineCreate, OrdineUpdate, OrdiniListQuery, RigaInput } from "./ordini.schemas.js";
 import { MOTIVO_SCADENZA } from "./ordini.motivi.js";
@@ -240,6 +241,7 @@ async function verificaIndirizzi(
 /**
  * Legge i prodotti e costruisce le righe con lo SNAPSHOT di nome, SKU, prezzo e IVA:
  * se domani il prezzo del prodotto cambia, l'ordine di oggi resta com'era.
+ * Il prezzo è quello scontato se oggi c'è uno sconto; il listino resta in prezzo_listino.
  * - prodotto inesistente -> 400 (errore nei dati inviati)
  * - prodotto non attivo  -> 409 (il prodotto esiste ma ora non è ordinabile)
  */
@@ -257,14 +259,17 @@ async function preparaRighe(tx: Tx, input: RigaInput[]) {
 
   const righe = input.map((r) => {
     const p = perId.get(r.prodotto_id)!;
+    const scontato = prezzoScontato(p);
+    const prezzo = scontato ?? p.prezzo;
     return {
       prodotto_id: p.id,
       nome_prodotto: p.nome,
       sku: p.sku,
       quantita: r.quantita,
-      prezzo_unitario: p.prezzo,
+      prezzo_unitario: prezzo,
+      prezzo_listino: scontato ? p.prezzo : null,
       aliquota_iva: p.aliquota_iva,
-      totale_riga: arrotonda(p.prezzo.mul(r.quantita)), // prezzo IVA inclusa × quantità
+      totale_riga: arrotonda(prezzo.mul(r.quantita)), // prezzo IVA inclusa × quantità
     };
   });
   const totale = somma(righe.map((r) => r.totale_riga));

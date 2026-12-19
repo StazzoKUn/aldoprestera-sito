@@ -878,6 +878,63 @@ h2 {
   background: var(--red);
   color: var(--white);
 }
+/* Telefono: le sezioni stanno in un menù a hamburger */
+.g-areas__list {
+  display: contents;
+}
+.g-areas .g-areas__toggle {
+  display: none;
+}
+@media (max-width: 767px) {
+  .g-areas {
+    flex-direction: column;
+    padding: 0 12px;
+  }
+  .g-areas .g-areas__toggle {
+    display: flex;
+    flex: none;
+    justify-content: flex-start;
+    gap: 12px;
+    color: var(--text);
+    border: 0;
+    margin: 0;
+  }
+  .g-areas__icona {
+    width: 20px;
+    height: 14px;
+    border-top: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    position: relative;
+  }
+  .g-areas__icona::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 4px;
+    border-top: 2px solid currentColor;
+  }
+  .g-areas__list {
+    display: none;
+    flex-direction: column;
+    padding-bottom: 8px;
+  }
+  .g-areas.is-open .g-areas__list {
+    display: flex;
+  }
+  .g-areas .g-areas__list button {
+    flex: none;
+    justify-content: space-between;
+    padding: 0 8px;
+    margin: 0;
+    border: 0;
+    border-top: 1px solid var(--border);
+    border-left: 3px solid transparent;
+  }
+  .g-areas .g-areas__list button.is-active {
+    border-left-color: var(--red);
+  }
+}
 /* Promemoria del tavolo nelle schede delle prenotazioni */
 .g-table {
   margin: 4px 0 12px;
@@ -1299,4 +1356,298 @@ h2 {
   .g-cal__lab {
     display: block;
   }
+}
+
+/* ---------- Sconti ---------- */
+.g-sconti__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.g-sconti__head h3 {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.g-sconti__riga {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+.g-sconti__riga:has(input:checked) {
+  border-color: var(--red);
+  background: #fbeceb;
+}
+.g-sconti__nome {
+  flex: 1;
+  min-width: 0;
+}
+.g-sconti__stato {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+}
+.g-sconti__stato.is-attivo {
+  color: var(--red);
+}
+.g-sconti__prezzo {
+  text-align: right;
+  white-space: nowrap;
+}
+.g-sconti__prezzo s,
+.g-sconti__prev s {
+  color: var(--muted);
+  font-size: 0.875em;
+}
+.g-sconti__barra {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 0 12px;
+  background: var(--paper);
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+}
+.g-sconti__barra > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.g-sconti__barra > div {
+  display: flex;
+  gap: 10px;
+}
+.g-sconti__barra .g-btn {
+  flex: 1;
+}
+.g-sconti__prev {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  max-height: 180px;
+  overflow-y: auto;
+  font-size: 14px;
+}
+.g-sconti__prev li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border);
+}
+.g-sconti__prev li > :last-child {
+  white-space: nowrap;
+}
+
+/* Sconti: pagina centrata, su computer le categorie stanno affiancate */
+.g-sconti {
+  align-items: center;
+}
+.g-sconti__sec {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+}
+.g-sconti__sec > h2,
+.g-sconti__sec > .g-rules {
+  text-align: center;
+}
+.g-sconti__filtri {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+/* Colonna a lato (ricerca + categorie) e prodotti; sul telefono le categorie si aprono da un pulsante */
+.g-sconti__corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+.g-sconti__colonna {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.g-sconti__colonna .g-input {
+  flex: none;
+  border-radius: 6px;
+}
+.g-sconti__titolo {
+  margin: 6px 0 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 1.1;
+}
+.g-sconti__apri {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 50px;
+  padding: 0 18px;
+  background: var(--ink);
+  color: var(--on-dark);
+  border-radius: 40px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: left;
+}
+.g-sconti__freccia {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-3px) rotate(45deg);
+  transition: transform 0.2s;
+}
+.g-sconti__apri[aria-expanded='true'] .g-sconti__freccia {
+  transform: translateY(2px) rotate(225deg);
+}
+.g-sconti__lato {
+  display: none;
+  flex-direction: column;
+  flex: none;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.g-sconti__lato.is-open {
+  display: flex;
+}
+.g-sconti__lato button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 4px 12px;
+  text-align: left;
+  font-size: 15px;
+  border-left: 3px solid transparent;
+  border-bottom: 1px solid var(--border);
+}
+.g-sconti__lato button.is-active {
+  border-left-color: var(--red);
+  background: #fbeceb;
+  font-weight: 600;
+}
+.g-sconti__lato small {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+/* Bollino rosso: quanti prodotti della categoria sono in sconto */
+.g-sconti__lato i {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--red);
+  color: var(--white);
+  font-style: normal;
+  text-align: center;
+}
+/* «In sconto», ultima voce: rossa per distinguerla dalle categorie */
+.g-sconti__lato .g-sconti__scontati {
+  background: var(--red);
+  color: var(--white);
+  border-left-color: var(--red);
+  border-bottom: 0;
+  font-weight: 600;
+}
+.g-sconti__lato .g-sconti__scontati.is-active {
+  background: var(--ink);
+}
+.g-sconti__lato .g-sconti__scontati small {
+  color: var(--white);
+}
+.g-sconti__elenco {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.g-sconti__voci .g-sconti__riga {
+  margin-bottom: 6px;
+}
+@media (min-width: 768px) {
+  .g-sconti__corpo {
+    display: grid;
+    grid-template-columns: 270px minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+  }
+  .g-sconti__colonna {
+    position: sticky;
+    top: 12px;
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
+  }
+  .g-sconti__apri {
+    display: none;
+  }
+  .g-sconti__lato {
+    display: flex;
+  }
+  .g-sconti__lato button {
+    min-height: 42px;
+  }
+}
+@media (min-width: 1100px) {
+  .g-sconti__voci {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 8px;
+  }
+}
+
+/* Prezzo di ogni riga della comanda; se scontata, listino barrato */
+.g-card__items li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+.g-card__prezzo {
+  white-space: nowrap;
+}
+.g-card__prezzo s {
+  margin-right: 6px;
+  font-size: 0.85em;
+  color: var(--muted);
+}
+.g-card__prezzo .is-scontato,
+.g-card__sconto {
+  color: var(--red);
+  font-weight: 600;
+}
+.g-card__sconto {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+}
+
+/* Schermata «Inizia servizio» al centro anche in verticale */
+.g-start {
+  justify-content: center;
+  padding-bottom: 56px;
 }

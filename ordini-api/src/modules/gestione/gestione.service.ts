@@ -43,6 +43,7 @@ function scheda(o: OrdineScheda) {
       nome_prodotto: r.nome_prodotto,
       quantita: r.quantita,
       prezzo_unitario: r.prezzo_unitario,
+      prezzo_listino: r.prezzo_listino,
       totale_riga: r.totale_riga,
     })),
     costo_consegna: o.costo_consegna,

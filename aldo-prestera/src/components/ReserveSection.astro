@@ -1,0 +1,90 @@
+---
+import { site } from '../data/site';
+---
+
+<section class="reserve" id="prenota" aria-labelledby="reserve-title">
+  <div class="titles">
+    <div class="eyebrow">Al tavolo</div>
+    <h2 id="reserve-title">Vieni a cena da noi</h2>
+    <p>Scegli giorno, orario di arrivo e quante persone siete. La pizzeria ti risponde via email.</p>
+  </div>
+  <div class="actions">
+    <a href="/prenota" class="go">Prenota un tavolo</a>
+    <span>oppure chiama <a href={site.phoneHref} class="tel">{site.phone}</a></span>
+  </div>
+</section>
+
+<style>
+  .reserve {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px;
+    padding: 72px var(--gutter);
+    background: var(--red);
+    color: var(--white);
+  }
+  .titles {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 620px;
+  }
+  .reserve .eyebrow {
+    color: var(--white);
+  }
+  h2 {
+    font-size: 56px;
+    line-height: 1;
+  }
+  p {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.55;
+    font-weight: 300;
+  }
+  .actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    font-size: 15px;
+  }
+  .go {
+    background: var(--paper);
+    color: var(--text);
+    padding: 18px 34px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .go:hover {
+    background: var(--white);
+  }
+  .tel {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 860px) {
+    .reserve {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 24px;
+      padding: 48px 24px;
+    }
+    h2 {
+      font-size: 38px;
+    }
+    p {
+      font-size: 15px;
+    }
+    .go {
+      align-self: stretch;
+      text-align: center;
+    }
+  }
+</style>
